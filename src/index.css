@@ -1,4 +1,19 @@
 @import "tailwindcss";
+@keyframes modalPopIn {
+  0% {
+    opacity: 0;
+    transform: scale(0.92) translateY(-16px);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+}
+
+.animate-modal-pop {
+  animation: modalPopIn 0.3s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+}
+
 /* Custom Slim Dark Scrollbar */
 ::-webkit-scrollbar {
   width: 6px;
@@ -16,4 +31,14 @@
 
 ::-webkit-scrollbar-thumb:hover {
   background: #06b6d4; /* cyan-500 */
+}
+/* ১. Chrome, Safari এবং নতুন Edge ব্রাউজারের জন্য স্ক্রলবার হাইড করা */
+*::-webkit-scrollbar {
+  display: none;
+}
+
+/* ২. Firefox, IE এবং পুরনো Edge ব্রাউজারের জন্য স্ক্রলবার হাইড করা */
+* {
+  -ms-overflow-style: none; /* IE and Edge */
+  scrollbar-width: none; /* Firefox */
 }

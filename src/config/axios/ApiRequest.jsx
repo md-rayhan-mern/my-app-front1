@@ -33,6 +33,10 @@ api.interceptors.request.use(
     if (accessToken) {
       config.headers.Authorization = `Bearer ${accessToken}`;
     }
+    if (config.data instanceof FormData) {
+      delete config.headers["Content-Type"];
+      config.timeout = 120000;
+    }
     return config;
   },
   (error) => {

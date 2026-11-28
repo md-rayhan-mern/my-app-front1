@@ -1,6 +1,6 @@
 import { useEffect, useRef, useCallback } from "react";
 import { useDispatch, useSelector } from "react-redux";
-import { fetchNewsFeed } from "../../../features/post/feedSlice.js";
+import { fetchNewsFeed } from "../../../features/feed/feedSlice.js";
 import PostCard from "./component/PostCard.jsx";
 import ScrollToTopButton from "./component/ScrollToTopButton.jsx";
 

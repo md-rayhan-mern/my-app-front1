@@ -182,7 +182,11 @@ const Navbar = () => {
                 <span>Feed</span>
               </NavLink>
 
-              <NavLink to="/post" className={desktopTabStyles} title="Post">
+              <NavLink
+                to="/create-post"
+                className={desktopTabStyles}
+                title="create-post"
+              >
                 <SquarePen className="h-6 w-6 mb-1 group-hover:scale-110 transition-transform" />
                 <span>Post</span>
               </NavLink>
@@ -550,7 +554,7 @@ const Navbar = () => {
               <span>Feed</span>
             </NavLink>
 
-            <NavLink to="/post" className={mobileTabStyles}>
+            <NavLink to="/create-post" className={mobileTabStyles}>
               <SquarePen className="h-5 w-5 mb-0.5" />
               <span>Post</span>
             </NavLink>

@@ -1,0 +1,342 @@
+import React, { useState, useRef } from "react";
+import {
+  Image,
+  Video,
+  Globe,
+  Users,
+  Lock,
+  X,
+  Smile,
+  ChevronDown,
+  Loader2,
+  Plus,
+} from "lucide-react";
+
+const CreatePostForm = ({
+  currentUser,
+  onSubmitPost,
+  isSubmitting = false,
+}) => {
+  // ফর্ম স্টেটস (আপনার স্কিমা অনুযায়ী)
+  const [content, setContent] = useState("");
+  const [privacy, setPrivacy] = useState("friends"); // default: "friends"
+  const [mediaFiles, setMediaFiles] = useState([]); // { file, previewUrl, type }
+  const [showPrivacyMenu, setShowPrivacyMenu] = useState(false);
+
+  const fileInputRef = useRef(null);
+
+  // প্রাইভেসি অপশনগুলো (আপনার স্কিমার enum অনুযায়ী)
+  const privacyOptions = [
+    {
+      value: "public",
+      label: "Public",
+      desc: "Anyone on or off the app",
+      icon: Globe,
+    },
+    {
+      value: "friends",
+      label: "Friends",
+      desc: "Your friends on the app",
+      icon: Users,
+    },
+    {
+      value: "only_me",
+      label: "Only me",
+      desc: "Only visible to you",
+      icon: Lock,
+    },
+  ];
+
+  const selectedPrivacy = privacyOptions.find((opt) => opt.value === privacy);
+  const PrivacyIcon = selectedPrivacy?.icon || Users;
+
+  // ইমেজ এবং ভিডিও সিলেক্ট ও প্রিভিউ হ্যান্ডলার
+  const handleFileChange = (e) => {
+    const files = Array.from(e.target.files);
+    if (!files.length) return;
+
+    const newMedia = files
+      .map((file) => {
+        const isVideo = file.type.startsWith("video/");
+        const isImage = file.type.startsWith("image/");
+        if (!isImage && !isVideo) return null;
+
+        return {
+          file,
+          previewUrl: URL.createObjectURL(file),
+          type: isVideo ? "video" : "image", // আপনার স্কিমার enum অনুযায়ী
+        };
+      })
+      .filter(Boolean);
+
+    setMediaFiles((prev) => [...prev, ...newMedia]);
+    e.target.value = ""; // একই ফাইল আবার সিলেক্ট করার সুযোগ রাখার জন্য
+  };
+
+  // নির্দিষ্ট মিডিয়া রিমুভ করার ফাংশন
+  const removeMedia = (indexToRemove) => {
+    setMediaFiles((prev) => {
+      const updated = prev.filter((_, index) => index !== indexToRemove);
+      // মেমোরি লিক রোধ করতে অবজেক্ট URL রিলিজ করা
+      URL.revokeObjectURL(prev[indexToRemove].previewUrl);
+      return updated;
+    });
+  };
+
+  // ফর্ম সাবমিট হ্যান্ডলার (FormData তৈরি করে প্যারেন্ট বা Redux-এ পাঠাবে)
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+    if (!content.trim() && mediaFiles.length === 0) return;
+
+    const formData = new FormData();
+    formData.append("content", content.trim());
+    formData.append("privacy", privacy);
+
+    // একাধিক ফাইল 'media' নামে অ্যাপেন্ড করা হচ্ছে (Multer array এর জন্য)
+    mediaFiles.forEach((item) => {
+      formData.append("media", item.file);
+    });
+
+    if (onSubmitPost) {
+      console.log(formData);
+      await onSubmitPost(formData);
+      // সফলভাবে সাবমিট হলে ফর্ম রিসেট
+
+      setContent("");
+      mediaFiles.forEach((item) => URL.revokeObjectURL(item.previewUrl));
+      setMediaFiles([]);
+    }
+  };
+
+  const isPostDisabled =
+    (!content.trim() && mediaFiles.length === 0) || isSubmitting;
+
+  return (
+    <div className="w-full max-w-2xl mx-auto sm:px-4 py-4 bg-white rounded-2xl shadow-sm border border-gray-200/80 overflow-hidden transition-all">
+      {/* হেডার: ইউজার ইনফো এবং প্রাইভেসি সিলেক্টর */}
+      <div className="p-4 flex items-center justify-between border-b border-gray-100">
+        <div className="flex items-center gap-3">
+          <img
+            src={currentUser?.avatar || "https://unsplash.com"}
+            alt={currentUser?.name || "User"}
+            className="w-11 h-11 rounded-full object-cover ring-2 ring-blue-50"
+          />
+          <div>
+            <h3 className="font-semibold text-gray-900 text-sm sm:text-base leading-tight">
+              {currentUser?.name || "Your Name"}
+            </h3>
+
+            {/* প্রাইভেসি ড্রপডাউন বাটন */}
+            <div className="relative mt-1">
+              <button
+                type="button"
+                onClick={() => setShowPrivacyMenu(!showPrivacyMenu)}
+                className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-gray-100 hover:bg-gray-200/80 text-gray-700 text-xs font-medium transition-colors"
+              >
+                <PrivacyIcon className="w-3.5 h-3.5 text-gray-600" />
+                <span>{selectedPrivacy?.label}</span>
+                <ChevronDown className="w-3.5 h-3.5 text-gray-500" />
+              </button>
+
+              {/* প্রাইভেসি মেনু */}
+              {showPrivacyMenu && (
+                <div className="absolute left-0 mt-1.5 w-56 bg-white rounded-xl shadow-lg border border-gray-100 py-1.5 z-30">
+                  {privacyOptions.map((option) => {
+                    const Icon = option.icon;
+                    const isSelected = privacy === option.value;
+                    return (
+                      <button
+                        key={option.value}
+                        type="button"
+                        onClick={() => {
+                          setPrivacy(option.value);
+                          setShowPrivacyMenu(false);
+                        }}
+                        className={`w-full px-3 py-2 flex items-start gap-2.5 text-left hover:bg-gray-50 transition-colors ${
+                          isSelected ? "bg-blue-50/60" : ""
+                        }`}
+                      >
+                        <div
+                          className={`p-1.5 rounded-full mt-0.5 ${
+                            isSelected
+                              ? "bg-blue-100 text-blue-600"
+                              : "bg-gray-100 text-gray-600"
+                          }`}
+                        >
+                          <Icon className="w-4 h-4" />
+                        </div>
+                        <div>
+                          <p
+                            className={`text-xs font-semibold ${
+                              isSelected ? "text-blue-600" : "text-gray-800"
+                            }`}
+                          >
+                            {option.label}
+                          </p>
+                          <p className="text-[11px] text-gray-500">
+                            {option.desc}
+                          </p>
+                        </div>
+                      </button>
+                    );
+                  })}
+                </div>
+              )}
+            </div>
+          </div>
+        </div>
+
+        {/* ক্যারেক্টার কাউন্টার (স্কিমার maxlength: 5000 অনুযায়ী) */}
+        <span
+          className={`text-xs font-medium ${
+            content.length > 4800 ? "text-red-500" : "text-gray-400"
+          }`}
+        >
+          {content.length}/5000
+        </span>
+      </div>
+
+      {/* ফর্ম বডি */}
+      <form onSubmit={handleSubmit}>
+        <div className="p-4">
+          {/* টেক্সট এরিয়া */}
+          <textarea
+            rows={mediaFiles.length > 0 ? 2 : 4}
+            maxLength={5000}
+            value={content}
+            onChange={(e) => setContent(e.target.value)}
+            placeholder={`What's on your mind, ${
+              currentUser?.name?.split(" ")[0] || "friend"
+            }?`}
+            className="w-full resize-none border-0 focus:ring-0 focus:outline-none text-gray-800 placeholder-gray-400 text-base sm:text-lg leading-relaxed"
+          />
+
+          {/* সিলেক্ট করা ইমেজ ও ভিডিও প্রিভিউ গ্রিড */}
+          {mediaFiles.length > 0 && (
+            <div className="mt-3 p-2 border border-gray-200 rounded-xl bg-gray-50/50 relative">
+              <div
+                className={`grid gap-2 ${
+                  mediaFiles.length === 1
+                    ? "grid-cols-1"
+                    : "grid-cols-2 sm:grid-cols-3"
+                }`}
+              >
+                {mediaFiles.map((item, idx) => (
+                  <div
+                    key={idx}
+                    className="relative group rounded-lg overflow-hidden bg-black/5 aspect-video sm:aspect-square max-h-72 flex items-center justify-center border border-gray-200/60"
+                  >
+                    {item.type === "video" ? (
+                      <video
+                        src={item.previewUrl}
+                        controls
+                        className="w-full h-full object-cover"
+                      />
+                    ) : (
+                      <img
+                        src={item.previewUrl}
+                        alt={`Upload preview ${idx + 1}`}
+                        className="w-full h-full object-cover"
+                      />
+                    )}
+
+                    {/* মিডিয়া ডিলিট বাটন */}
+                    <button
+                      type="button"
+                      onClick={() => removeMedia(idx)}
+                      className="absolute top-2 right-2 p-1.5 bg-gray-900/75 hover:bg-gray-900 text-white rounded-full shadow-md transition-transform active:scale-95"
+                      title="Remove media"
+                    >
+                      <X className="w-4 h-4" />
+                    </button>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
+        </div>
+
+        {/* অ্যাকশন বার: অ্যাড টু ইয়োর পোস্ট */}
+        <div className="px-4 pb-3">
+          <div className="flex items-center justify-between px-3 py-2.5 rounded-xl border border-gray-200 bg-gray-50/40">
+            <span className="text-xs sm:text-sm font-semibold text-gray-700">
+              Add to your post
+            </span>
+
+            <div className="flex items-center gap-1 sm:gap-2">
+              {/* হিডেন ফাইল ইনপুট */}
+              <input
+                ref={fileInputRef}
+                type="file"
+                accept="image/*,video/*"
+                multiple
+                onChange={handleFileChange}
+                className="hidden"
+              />
+
+              {/* ফটো/ভিডিও বাটন */}
+              <button
+                type="button"
+                onClick={() => fileInputRef.current?.click()}
+                className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg hover:bg-green-50 text-gray-700 transition-colors"
+                title="Photo/Video"
+              >
+                <Image className="w-5 h-5 text-green-600" />
+                <span className="text-xs font-medium hidden sm:inline">
+                  Photo/Video
+                </span>
+              </button>
+
+              {/* ভিডিও শর্টকাট বাটন */}
+              <button
+                type="button"
+                onClick={() => fileInputRef.current?.click()}
+                className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg hover:bg-rose-50 text-gray-700 transition-colors"
+                title="Upload Video"
+              >
+                <Video className="w-5 h-5 text-rose-500" />
+                <span className="text-xs font-medium hidden sm:inline">
+                  Video
+                </span>
+              </button>
+
+              {/* ফিলিংস/ইমোজি আইকন */}
+              <button
+                type="button"
+                onClick={() => setContent((prev) => prev + " 😊")}
+                className="p-1.5 rounded-lg hover:bg-amber-50 text-amber-500 transition-colors"
+                title="Add Emoji"
+              >
+                <Smile className="w-5 h-5" />
+              </button>
+            </div>
+          </div>
+        </div>
+
+        {/* সাবমিট বাটন */}
+        <div className="px-4 pb-4">
+          <button
+            type="submit"
+            disabled={isPostDisabled}
+            className={`w-full py-2.5 px-4 rounded-xl font-semibold text-sm sm:text-base flex items-center justify-center gap-2 transition-all shadow-sm ${
+              isPostDisabled
+                ? "bg-gray-200 text-gray-400 cursor-not-allowed"
+                : "bg-blue-600 hover:bg-blue-700 active:scale-[0.99] text-white shadow-blue-200"
+            }`}
+          >
+            {isSubmitting ? (
+              <>
+                <Loader2 className="w-5 h-5 animate-spin" />
+                <span>Posting...</span>
+              </>
+            ) : (
+              <span>Post</span>
+            )}
+          </button>
+        </div>
+      </form>
+    </div>
+  );
+};
+
+export default CreatePostForm;
