@@ -5,7 +5,7 @@ import ProtectedRoute from "./protectedRoute/ProtectedRoute";
 import PublicRoute from "./publicRoute/PublicRoute";
 import { ProtectedRoutes } from "./protectedRoute/Routes";
 import { PublicRoutes } from "./publicRoute/Routes";
-import Feed from "../views/pages/feed/Feed";
+import Feed from "../features/feed/Feed.jsx";
 
 export const router = createBrowserRouter([
   {

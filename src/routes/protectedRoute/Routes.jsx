@@ -1,6 +1,6 @@
 import React from "react";
-import ProfilePage from "../../views/profile/ui/Profile";
-import CreatePostForm from "../../views/pages/createPostForm/CreatePostForm.jsx";
+import ProfilePage from "../../features/auth/Profile.jsx";
+import CreatePostForm from "../../features/createPostForm/CreatePostForm.jsx";
 
 export const ProtectedRoutes = [
   {

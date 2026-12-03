@@ -19,8 +19,8 @@ import {
 import { useSelector, useDispatch } from "react-redux";
 import toast from "react-hot-toast";
 import { logoutUser } from "../../features/auth/authSlice.js";
-import MessengerDrawer from "./MessengerDrawer.jsx";
-import NotificationDropdown from "./NotificationWidget/NotificationDropdown.jsx";
+import MessengerDrawer from "../../features/MessengerDrawer/MessengerDrawer.jsx";
+import NotificationDropdown from "../../features/NotificationWidget/NotificationDropdown.jsx";
 
 const Navbar = () => {
   const location = useLocation();

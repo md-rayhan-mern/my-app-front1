@@ -2,7 +2,7 @@ import React, { useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import toast from "react-hot-toast";
 import { Link, useNavigate, useLocation } from "react-router";
-import { registerUser } from "../../features/auth/authSlice.js";
+import { registerUser } from "../authSlice.js";
 
 export const Register = () => {
   const dispatch = useDispatch();

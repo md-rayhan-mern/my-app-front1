@@ -1,8 +1,5 @@
-import React from "react";
-import Products from "../../features/products/pages/Products.jsx";
-import About from "../../views/About.jsx";
-import { Login } from "../../views/auth/Login.jsx";
-import { Register } from "../../views/auth/Sign.jsx";
+import { Login } from "../../features/auth/loginSigninPage/Login.jsx";
+import { Register } from "../../features/auth/loginSigninPage/Sign.jsx";
 export const PublicRoutes = [
   {
     path: "/login",

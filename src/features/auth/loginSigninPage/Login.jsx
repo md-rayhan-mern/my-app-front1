@@ -2,7 +2,7 @@ import React, { useState } from "react";
 import toast from "react-hot-toast";
 import { Link, useLocation } from "react-router";
 import { useSelector, useDispatch } from "react-redux";
-import { loginUser } from "../../features/auth/authSlice";
+import { loginUser } from "../authSlice";
 
 export const Login = () => {
   const location = useLocation();

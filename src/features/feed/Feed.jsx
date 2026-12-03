@@ -1,8 +1,9 @@
 import { useEffect, useRef, useCallback } from "react";
 import { useDispatch, useSelector } from "react-redux";
-import { fetchNewsFeed } from "../../../features/feed/feedSlice.js";
-import PostCard from "./component/PostCard.jsx";
-import ScrollToTopButton from "./component/ScrollToTopButton.jsx";
+import { fetchNewsFeed } from "./feedSlice.js";
+import PostCard from "./components/PostCard.jsx";
+import ScrollToTopButton from "./components/ScrollToTopButton.jsx";
+import FeedHeader from "./components/FeedHeader.jsx";
 
 const Feed = () => {
   const { user, token } = useSelector((state) => state.auth);
@@ -17,6 +18,7 @@ const Feed = () => {
     error, // কোনো এরর আসলে তার মেসেজ
   } = useSelector((state) => state.posts);
   //console.log(posts[0]?.media[0]?.url);
+  console.log(posts);
 
   // ২. প্রথমবার কম্পোনেন্ট লোড হলে প্রথম ১০টি পোস্ট নিয়ে আসা
   useEffect(() => {
@@ -55,18 +57,63 @@ const Feed = () => {
   };
   return (
     <>
-      <PostCard
-        posts={posts}
-        loading={loading}
-        error={error}
-        hasMore={hasMore}
-        handleRefreshFeed={handleRefreshFeed}
-        lastPostElementRef={lastPostElementRef}
-        user={user}
-      />
+      <div className="w-full max-w-2xl mx-auto px-2 sm:px-4 py-4 bg-transparent min-h-screen">
+        {/* নিউজফিড হেডার (ক্রিয়েট পোস্ট ও রিফ্রেশ বাটন) */}
+        <FeedHeader
+          loading={loading}
+          handleRefreshFeed={handleRefreshFeed}
+          user={user}
+        />
+        {/* এরর মেসেজ */}
+        {error && (
+          <div className="p-3 mb-4 text-sm text-red-700 bg-red-100 rounded-lg text-center">
+            সমস্যা হয়েছে: {error}
+          </div>
+        )}
 
-      {/* লুপের বাইরে একদম নিচে বাটনটি থাকবে */}
-      <ScrollToTopButton onRefresh={handleRefreshFeed} loading={loading} />
+        {/* প্রথমবার লোড হওয়ার সময় লোডার */}
+        {loading && posts.length === 0 && (
+          <div className="text-center py-10 text-gray-500 animate-pulse">
+            নিউজফিড লোড হচ্ছে...
+          </div>
+        )}
+
+        {/* পোস্ট না থাকলে মেসেজ */}
+        {!loading && posts.length === 0 && !error && (
+          <div className="text-center py-10 bg-white rounded-lg shadow-sm text-gray-500">
+            দেখানোর মতো কোনো পোস্ট নেই।
+          </div>
+        )}
+        {/* পোস্ট লিস্ট রেন্ডার করা */}
+        <div className="space-y-4">
+          {posts.map((post, index) => {
+            const isLastPost = posts.length === index + 1;
+            return (
+              <PostCard
+                key={post._id}
+                post={post}
+                innerRef={isLastPost ? lastPostElementRef : null}
+              />
+            );
+          })}
+        </div>
+
+        {/* নিচের ইনফিনিট স্ক্রল লোডার */}
+        {loading && posts.length > 0 && (
+          <div className="text-center py-6 text-sm text-blue-600 font-medium">
+            আরও পোস্ট লোড হচ্ছে...
+          </div>
+        )}
+
+        {/* সব পোস্ট শেষ হয়ে গেলে */}
+        {!hasMore && posts.length > 0 && (
+          <div className="text-center py-6 text-xs sm:text-sm text-gray-500">
+            আপনি সব পোস্ট দেখে ফেলেছেন! 🎉
+          </div>
+        )}
+        {/* লুপের বাইরে একদম নিচে বাটনটি থাকবে */}
+        <ScrollToTopButton onRefresh={handleRefreshFeed} loading={loading} />
+      </div>
     </>
   );
 };

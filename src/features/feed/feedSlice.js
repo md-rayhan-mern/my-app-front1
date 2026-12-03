@@ -7,6 +7,8 @@ export const fetchNewsFeed = createAsyncThunk(
   async ({ cursor = null, limit = 10 }, { rejectWithValue }) => {
     try {
       const getFeedUri = import.meta.env.VITE_POSTS;
+      console.log(getFeedUri);
+
       const response = await Api.get(getFeedUri, { params: { cursor, limit } });
       // আপনার ব্যাকএন্ডের apiResponse অনুযায়ী data অবজেক্ট রিটার্ন করছি
       //   console.log(response?.message);

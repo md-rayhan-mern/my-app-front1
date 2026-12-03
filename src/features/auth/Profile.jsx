@@ -1,6 +1,6 @@
 import { useState, useEffect } from "react";
 import { MapPin, Mail, Edit3, Grid, Film, Image, Sparkles } from "lucide-react";
-import ProfileTabContent from "../component/ProfileTabContent";
+import ProfileTabContent from "./component/ProfileTabContent";
 import { useSelector } from "react-redux";
 // Dummy Data
 const DUMMY_DATA = {

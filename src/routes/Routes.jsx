@@ -1,4 +1,4 @@
-import Products from "../features/products/pages/Products";
+import Products from "../features/products/pages/Products.jsx";
 import About from "../views/About";
 
 export const UniversalRoute = [

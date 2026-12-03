@@ -2,7 +2,7 @@ import { useState, useEffect, useRef } from "react";
 import { ThumbsUp } from "lucide-react";
 import { useDispatch, useSelector } from "react-redux";
 import { useNavigate } from "react-router";
-import { toggleReaction } from "../../../../features/reactions/reactionSlice";
+import { toggleReaction } from "../../reactions/reactionSlice.js";
 
 // আপনার Mongoose স্কিমা অনুযায়ী ৬টি রিঅ্যাকশন
 const REACTIONS = [
