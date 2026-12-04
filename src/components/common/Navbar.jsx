@@ -15,6 +15,7 @@ import {
   MoreVertical,
   LayoutDashboard,
   MessageCircle,
+  UsersRound,
 } from "lucide-react";
 import { useSelector, useDispatch } from "react-redux";
 import toast from "react-hot-toast";
@@ -155,7 +156,7 @@ const Navbar = () => {
         ? "text-cyan-400 after:absolute after:bottom-0 after:left-2 after:right-2 after:h-[2.5px] after:bg-cyan-400 after:rounded-t-full"
         : "text-slate-400 hover:text-slate-200"
     }`;
-
+  const pendingRequestCount = 1;
   return (
     <>
       {/* ... All the code inside your navbar... */}
@@ -185,19 +186,29 @@ const Navbar = () => {
               <NavLink
                 to="/create-post"
                 className={desktopTabStyles}
-                title="create-post"
+                title="Create Post"
               >
                 <SquarePen className="h-6 w-6 mb-1 group-hover:scale-110 transition-transform" />
                 <span>Post</span>
               </NavLink>
 
               <NavLink
-                to="/products"
-                className={desktopTabStyles}
-                title="Products"
+                to="/friends"
+                title="Friends"
+                className={({ isActive }) =>
+                  `${desktopTabStyles({ isActive })} relative`
+                }
               >
-                <Package className="h-6 w-6 mb-1 group-hover:scale-110 transition-transform" />
-                <span>Products</span>
+                <div className="relative inline-flex items-center justify-center">
+                  <UsersRound className="h-6 w-6 mb-1 group-hover:scale-110 transition-transform" />
+                  {/* ঠিক আইকনের ডান কোণায় রাউন্ডেড রিকোয়েস্ট কাউন্ট ব্যাজ */}
+                  {pendingRequestCount > 0 && (
+                    <span className="absolute -top-0.5 -right-3 flex items-center justify-center min-w-[18px] h-[18px] px-1 text-[10px] font-bold text-white bg-rose-500 rounded-full ring-2 ring-slate-900">
+                      {pendingRequestCount > 99 ? "99+" : pendingRequestCount}
+                    </span>
+                  )}
+                </div>
+                <span>Friends</span>
               </NavLink>
 
               {/* Desktop Category Dropdown Tab */}
@@ -559,9 +570,23 @@ const Navbar = () => {
               <span>Post</span>
             </NavLink>
 
-            <NavLink to="/products" className={mobileTabStyles}>
-              <Package className="h-5 w-5 mb-0.5" />
-              <span>Products</span>
+            <NavLink
+              to="/friends"
+              title="Friends"
+              className={({ isActive }) =>
+                `${mobileTabStyles({ isActive })} relative`
+              }
+            >
+              <div className="relative inline-flex items-center justify-center">
+                <UsersRound className="h-5 w-5 mb-0.5" />
+                {/* ঠিক আইকনের ডান কোণায় রাউন্ডেড রিকোয়েস্ট কাউন্ট ব্যাজ */}
+                {pendingRequestCount > 0 && (
+                  <span className="absolute -top-0.5 -right-4 flex items-center justify-center min-w-[18px] h-[18px] px-1 text-[10px] font-bold text-white bg-rose-500 rounded-full ring-2 ring-slate-900">
+                    {pendingRequestCount > 99 ? "99+" : pendingRequestCount}
+                  </span>
+                )}
+              </div>
+              <span>Friends</span>
             </NavLink>
 
             {/* Mobile Categories Popover */}
