@@ -1,6 +1,6 @@
 import React, { useEffect } from "react";
 import { X } from "lucide-react";
-import CreatePostForm from "../../createPostForm/CreatePostForm.jsx";
+import CreatePost from "../../createPost/CreatePost.jsx";
 
 const PopupModal = ({ isOpen, onClose, title, children }) => {
   // ১. একটিই useEffect থাকবে এবং তা সবসময় return-এর আগে বসবে

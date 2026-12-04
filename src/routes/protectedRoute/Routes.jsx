@@ -1,6 +1,6 @@
 import React from "react";
 import ProfilePage from "../../features/auth/Profile.jsx";
-import CreatePostForm from "../../features/createPostForm/CreatePostForm.jsx";
+import CreatePost from "../../features/createPost/CreatePost.jsx";
 import Friends from "../../features/friends/Friends.jsx";
 
 export const ProtectedRoutes = [
@@ -14,6 +14,6 @@ export const ProtectedRoutes = [
   },
   {
     path: "/create-post",
-    element: <CreatePostForm />,
+    element: <CreatePost />,
   },
 ];

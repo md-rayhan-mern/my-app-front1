@@ -11,17 +11,19 @@ import {
   Loader2,
   Plus,
 } from "lucide-react";
+import toast from "react-hot-toast";
+import { useDispatch, useSelector } from "react-redux";
+import { createNewPost } from "./createPostSlice.js";
 
-const CreatePostForm = ({
-  currentUser,
-  onSubmitPost,
-  isSubmitting = false,
-}) => {
-  // ফর্ম স্টেটস (আপনার স্কিমা অনুযায়ী)
+const CreatePost = ({ currentUser, onSuccess }) => {
+  // ফর্ম স্টেটস (আপনার স্কিমা অনুযায়ী)
   const [content, setContent] = useState("");
   const [privacy, setPrivacy] = useState("friends"); // default: "friends"
   const [mediaFiles, setMediaFiles] = useState([]); // { file, previewUrl, type }
   const [showPrivacyMenu, setShowPrivacyMenu] = useState(false);
+
+  const dispatch = useDispatch();
+  const { isSubmitting } = useSelector((state) => state.createPost);
 
   const fileInputRef = useRef(null);
 
@@ -86,7 +88,10 @@ const CreatePostForm = ({
   // ফর্ম সাবমিট হ্যান্ডলার (FormData তৈরি করে প্যারেন্ট বা Redux-এ পাঠাবে)
   const handleSubmit = async (e) => {
     e.preventDefault();
-    if (!content.trim() && mediaFiles.length === 0) return;
+    if (!content.trim() && mediaFiles.length === 0) {
+      toast.error("পোস্ট করার জন্য কিছু লিখুন অথবা ছবি/ভিডিও যুক্ত করুন!");
+      return;
+    }
 
     const formData = new FormData();
     formData.append("content", content.trim());
@@ -97,14 +102,25 @@ const CreatePostForm = ({
       formData.append("media", item.file);
     });
 
-    if (onSubmitPost) {
-      console.log(formData);
-      await onSubmitPost(formData);
-      // সফলভাবে সাবমিট হলে ফর্ম রিসেট
+    //Dispatch
+    // for (let [key, value] of formData.entries()) {
+    //   console.log(key, value);
+    // }
+    try {
+      await dispatch(createNewPost(formData)).unwrap();
 
+      toast.success("পোস্ট সফলভাবে শেয়ার হয়েছে!");
+
+      // সফলভাবে সাবমিট হলে ফর্ম রিসেট
       setContent("");
       mediaFiles.forEach((item) => URL.revokeObjectURL(item.previewUrl));
       setMediaFiles([]);
+      // পপআপ মডালটি বন্ধ করার জন্য
+      if (onSuccess) onSuccess();
+    } catch (error) {
+      console.log(error);
+
+      toast.error(error || "পোস্ট তৈরি করতে সমস্যা হয়েছে!");
     }
   };
 
@@ -112,7 +128,16 @@ const CreatePostForm = ({
     (!content.trim() && mediaFiles.length === 0) || isSubmitting;
 
   return (
-    <div className="w-full max-w-2xl mx-auto sm:px-4 py-4 bg-white rounded-2xl shadow-sm border border-gray-200/80 overflow-hidden transition-all">
+    <div className="relative w-full max-w-2xl mx-auto sm:px-4 py-4 bg-white rounded-2xl shadow-sm border border-gray-200/80 overflow-hidden transition-all">
+      {/* আপলোড চলাকালীন ফুল কার্ড স্পিনার ওভারলে (ডুপ্লিকেট ক্লিক আটকাবে) */}
+      {isSubmitting && (
+        <div className="absolute inset-0 bg-white/80 backdrop-blur-[2px] z-50 flex flex-col items-center justify-center gap-3">
+          <Loader2 className="w-10 h-10 text-blue-600 animate-spin" />
+          <p className="text-sm font-semibold text-gray-800">
+            আপনার পোস্ট আপলোড হচ্ছে, অনুগ্রহ করে অপেক্ষা করুন...
+          </p>
+        </div>
+      )}
       {/* হেডার: ইউজার ইনফো এবং প্রাইভেসি সিলেক্টর */}
       <div className="p-4 flex items-center justify-between border-b border-gray-100">
         <div className="flex items-center gap-3">
@@ -339,4 +364,4 @@ const CreatePostForm = ({
   );
 };
 
-export default CreatePostForm;
+export default CreatePost;

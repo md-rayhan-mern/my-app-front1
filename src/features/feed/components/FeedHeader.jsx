@@ -1,37 +1,11 @@
 import { useState } from "react";
 import { RefreshCw, SquarePen, Loader2 } from "lucide-react";
 import PopupModal from "./PopUp";
-import CreatePostForm from "../../createPostForm/CreatePostForm.jsx";
+import CreatePost from "../../createPost/CreatePost.jsx";
 
 const FeedHeader = ({ loading, handleRefreshFeed, user }) => {
   // ১. পপআপ খোলা বা বন্ধ রাখার স্টেট (শুরুতে false থাকবে)
   const [isPostModalOpen, setIsPostModalOpen] = useState(false);
-  // ২. পোস্ট সাবমিট হওয়ার সময় লোডিং দেখানোর স্টেট
-  const [isSubmitting, setIsSubmitting] = useState(false);
-
-  // ৩. সম্পূর্ণ আপডেট করা handleCreatePost ফাংশন
-  const handleCreatePost = async (formData) => {
-    setIsSubmitting(true); // বাটনে লোডিং শুরু হবে
-    try {
-      // Redux স্লাইসের createPost থাংকে formData পাঠানো হচ্ছে
-      //await dispatch(createPost(formData)).unwrap();
-      // ১. টেক্সট ডেটা দেখার জন্য:
-      console.log("Content:", formData.get("content"));
-      console.log("Privacy:", formData.get("privacy"));
-
-      // ২. সব ফটো এবং ভিডিও ফাইল দেখার জন্য:
-      console.log("Media Files:", formData.getAll("media"));
-
-      // সফলভাবে পোস্ট হলে পপআপটি বন্ধ হয়ে যাবে
-      setIsPostModalOpen(false);
-    } catch (err) {
-      console.error("Post failed:", err);
-      alert(err || "পোস্ট আপলোড করতে সমস্যা হয়েছে!");
-    } finally {
-      // সফল হোক বা এরর আসুক, কাজ শেষে বাটনের লোডিং বন্ধ হবে
-      setIsSubmitting(false);
-    }
-  };
 
   return (
     <div className="flex justify-between items-center mb-4 bg-white/90  p-3 rounded-xl shadow-sm border border-gray-200">
@@ -60,10 +34,9 @@ const FeedHeader = ({ loading, handleRefreshFeed, user }) => {
         onClose={() => setIsPostModalOpen(false)}
         title={`Create Post`}
       >
-        <CreatePostForm
-          onSubmitPost={handleCreatePost}
-          isSubmitting={isSubmitting}
+        <CreatePost
           currentUser={user}
+          onSuccess={() => setIsPostModalOpen(false)}
         />
       </PopupModal>
       <button
