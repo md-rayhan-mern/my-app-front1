@@ -3,6 +3,7 @@ import authReducer from "../features/auth/authSlice.js";
 import postReducer from "../features/feed/feedSlice.js";
 import reactions from "../features/reactions/reactionSlice.js";
 import createPost from "../features/createPost/createPostSlice.js";
+import notificationReducer from "../features/NotificationWidget/notificationSlice.js";
 
 export const store = configureStore({
   reducer: {
@@ -10,5 +11,6 @@ export const store = configureStore({
     posts: postReducer,
     reactions: reactions,
     createPost: createPost,
+    notifications: notificationReducer,
   },
 });
