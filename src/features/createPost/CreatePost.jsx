@@ -120,7 +120,11 @@ const CreatePost = ({ currentUser, onSuccess }) => {
     } catch (error) {
       console.log(error);
 
-      toast.error(error || "পোস্ট তৈরি করতে সমস্যা হয়েছে!");
+      toast.error(
+        typeof error === "string"
+          ? error
+          : error?.message || "পোস্ট তৈরি করতে সমস্যা হয়েছে!",
+      );
     }
   };
 
@@ -128,7 +132,7 @@ const CreatePost = ({ currentUser, onSuccess }) => {
     (!content.trim() && mediaFiles.length === 0) || isSubmitting;
 
   return (
-    <div className="relative w-full max-w-2xl mx-auto sm:px-4 py-4 bg-white rounded-2xl shadow-sm border border-gray-200/80 overflow-hidden transition-all">
+    <div className="relative w-full max-w-2xl mx-auto sm:px-4 py-4 mt-4 bg-white rounded-2xl shadow-sm border border-gray-200/80 overflow-hidden transition-all">
       {/* আপলোড চলাকালীন ফুল কার্ড স্পিনার ওভারলে (ডুপ্লিকেট ক্লিক আটকাবে) */}
       {isSubmitting && (
         <div className="absolute inset-0 bg-white/80 backdrop-blur-[2px] z-50 flex flex-col items-center justify-center gap-3">
