@@ -4,6 +4,7 @@ import postReducer from "../features/feed/feedSlice.js";
 import reactions from "../features/reactions/reactionSlice.js";
 import createPost from "../features/createPost/createPostSlice.js";
 import notificationReducer from "../features/NotificationWidget/notificationSlice.js";
+import friendshipReducer from "../features/friends/friendsSlice.js";
 
 export const store = configureStore({
   reducer: {
@@ -12,5 +13,6 @@ export const store = configureStore({
     reactions: reactions,
     createPost: createPost,
     notifications: notificationReducer,
+    friendship: friendshipReducer,
   },
 });

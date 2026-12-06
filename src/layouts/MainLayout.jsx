@@ -7,22 +7,39 @@ import {
   addRealTimeNotification,
   clearNotifications,
 } from "../features/NotificationWidget/notificationSlice.js";
+import {
+  fetchFriendList,
+  addRealTimeFriendRequest,
+  clearFriendshipState,
+} from "../features/friends/friendsSlice.js";
 import { Outlet } from "react-router";
 import Navbar from "../components/common/Navbar";
 
 const MainLayout = () => {
   const dispatch = useDispatch();
   const { isAuthenticated, user } = useSelector((state) => state.auth);
+  const { friends, pendingRequests } = useSelector((state) => state.friendship);
+  const { items, unreadCount } = useSelector((state) => state.notifications);
+  // console.log("📊 Redux Live State:", {
+  //   pendingCount: pendingRequests.length,
+  //   pendingRequests,
+  //   friendsCount: friends.length,
+  //   unreadNotifications: unreadCount,
+  // });
+  // console.log(items);
 
   useEffect(() => {
     // ইউজার লগইন না থাকলে সকেট ডিসকানেক্ট করে নোটিফিকেশন ক্লিয়ার করবে
     if (!isAuthenticated || !user?._id) {
       socket.disconnect();
       dispatch(clearNotifications());
+      dispatch(clearFriendshipState());
       return;
     }
     // ১. পেজ লোড হওয়ার সাথে সাথে পুরনো নোটিফিকেশন ও আনরিড কাউন্ট আনা
     dispatch(fetchNotifications({ page: 1, limit: 20 }));
+    dispatch(fetchFriendList("pending"));
+    dispatch(fetchFriendList("accepted"));
     // ২. সকেট কানেক্ট করা
     socket.connect();
     // ৩. কানেক্ট হওয়ার সাথে সাথে বা রিকানেক্ট হলে সার্ভারের onlineUsers ম্যাপে রেজিস্টার করা
@@ -38,6 +55,12 @@ const MainLayout = () => {
       console.log("🔥 Live notification come:", newNotif);
       // Redux স্টোরে যোগ করা (লিস্টের শুরুতে বসবে এবং unreadCount ১ বাড়বে)
       dispatch(addRealTimeNotification(newNotif));
+      if (newNotif.type === "friend_request") {
+        dispatch(addRealTimeFriendRequest(newNotif));
+      }
+      if (newNotif.type === "friend_accept") {
+        dispatch(fetchFriendList("accepted"));
+      }
 
       // ইউজারের নামসহ সুন্দর একটি টোস্ট নোটিফিকেশন দেখানো
       const senderName = newNotif?.sender?.name || "কেউ একজন";
