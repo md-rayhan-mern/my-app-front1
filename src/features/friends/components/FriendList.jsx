@@ -1,5 +1,6 @@
 import React, { useState } from "react";
 import { Users } from "lucide-react";
+import { useSelector } from "react-redux";
 import FriendCard from "./FriendCard.jsx";
 import SerchBox from "./SerchBox.jsx";
 
@@ -59,6 +60,8 @@ const FriendList = () => {
   const [activeTab, setActiveTab] = useState("all");
   const [searchQuery, setSearchQuery] = useState("");
   const [sentRequests, setSentRequests] = useState([]);
+  const { friends, pendingRequests } = useSelector((state) => state.friendship);
+  console.log(friends);
 
   // ফিল্টারিং লজিক
   const filteredUsers = users.filter((user) => {
@@ -104,16 +107,16 @@ const FriendList = () => {
         {/* হেডার এবং সার্চ বার */}
         <div className="p-4 sm:p-6 border-b border-gray-200">
           <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-            <div>
+            <div className="shrink-0">
               <h1 className="text-2xl font-bold text-gray-900 flex items-center gap-2">
                 <Users className="w-7 h-7 text-blue-600" />
                 Friends
               </h1>
-              <p className="text-sm text-gray-500 mt-0.5">
-                {friendsCount} জন বন্ধু যুক্ত আছেন
+              <p className="text-sm text-gray-500 mt-0.5 whitespace-nowrap">
+                {friendsCount} Friends are connected.
               </p>
             </div>
-            // সার্চ ইনপুট
+            {/* Serch Input */}
             <SerchBox />
           </div>
 
@@ -127,7 +130,7 @@ const FriendList = () => {
                   : "bg-gray-100 text-gray-700 hover:bg-gray-200"
               }`}
             >
-              সব বন্ধু ({friendsCount})
+              All friends ({friendsCount})
             </button>
 
             <button
@@ -138,7 +141,7 @@ const FriendList = () => {
                   : "bg-gray-100 text-gray-700 hover:bg-gray-200"
               }`}
             >
-              ফ্রেন্ড রিকোয়েস্ট
+              Friend Request
               {requestsCount > 0 && (
                 <span className="bg-red-500 text-white text-xs px-2 py-0.5 rounded-full">
                   {requestsCount}
@@ -154,7 +157,7 @@ const FriendList = () => {
                   : "bg-gray-100 text-gray-700 hover:bg-gray-200"
               }`}
             >
-              সাজেশনস
+              Suggestions
               {suggestionsCount > 0 && (
                 <span className="bg-red-500 text-white text-xs px-2 py-0.5 rounded-full">
                   {suggestionsCount}
@@ -169,9 +172,7 @@ const FriendList = () => {
           {filteredUsers.length === 0 ? (
             <div className="text-center py-12">
               <Users className="w-12 h-12 text-gray-300 mx-auto mb-3" />
-              <p className="text-gray-500 font-medium">
-                কোনো ফলাফল পাওয়া যায়নি
-              </p>
+              <p className="text-gray-500 font-medium">No results found</p>
             </div>
           ) : (
             <div className="grid grid-cols-1 gap-2.5">

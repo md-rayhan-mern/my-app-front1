@@ -75,6 +75,7 @@ const initialState = {
   token: storedToken,
   error: null,
 };
+console.log(initialState);
 
 const authSlice = createSlice({
   name: "auth",

@@ -54,7 +54,7 @@ const FriendCard = ({
             {user.name}
           </h3>
           <p className="text-xs text-gray-500 mt-0.5">
-            {user.mutualFriends} জন মিউচুয়াল ফ্রেন্ড
+            {user.mutualFriends} mutual friends
           </p>
 
           {/* মোবাইল ভিউ অ্যাকশন বাটন */}
@@ -65,13 +65,13 @@ const FriendCard = ({
                   onClick={() => onConfirm(user.id)}
                   className=" px-2.5 py-1 text-[11px] rounded-md bg-blue-600 hover:bg-blue-700 text-white  font-semibold"
                 >
-                  কনফার্ম
+                  Confirm
                 </button>
                 <button
                   onClick={() => onRemove(user.id)}
                   className="px-2.5 py-1 text-[11px] bg-gray-200 hover:bg-gray-300 text-gray-800 font-semibold rounded-md"
                 >
-                  ডিলিট
+                  Delete
                 </button>
               </>
             )}
@@ -87,11 +87,11 @@ const FriendCard = ({
               >
                 {isRequestSent ? (
                   <>
-                    <Check className="w-3.5 h-3.5" /> পাঠানো হয়েছে
+                    <Check className="w-3.5 h-3.5" /> Request Sent
                   </>
                 ) : (
                   <>
-                    <UserPlus className="w-3.5 h-3.5" /> অ্যাড ফ্রেন্ড
+                    <UserPlus className="w-3.5 h-3.5" /> Add Friend
                   </>
                 )}
               </button>
@@ -106,7 +106,7 @@ const FriendCard = ({
           <>
             <button className="px-2.5 py-1.5 bg-gray-100 hover:bg-gray-200 text-gray-700 rounded-lg text-xs font-medium flex items-center gap-1.5">
               <MessageCircle className="w-3.5 h-3.5" />
-              <span className="hidden sm:inline">মেসেজ</span>
+              <span className="hidden sm:inline">Message</span>
             </button>
             {/* ২. থ্রি-ডট বাটন ও ড্রপডাউন কন্টেইনার */}
             <div className="relative" ref={menuRef}>
@@ -129,7 +129,7 @@ const FriendCard = ({
                     className="w-full px-3 py-2 text-left text-xs font-medium text-red-600 hover:bg-red-50 flex items-center gap-2 transition-colors"
                   >
                     <UserMinus className="w-3.5 h-3.5" />
-                    আনফ্রেন্ড করুন
+                    Unfriend
                   </button>
 
                   <button
@@ -140,7 +140,7 @@ const FriendCard = ({
                     className="w-full px-3 py-2 text-left text-xs font-medium text-gray-700 hover:bg-gray-100 flex items-center gap-2 transition-colors"
                   >
                     <Ban className="w-3.5 h-3.5" />
-                    ব্লক করুন
+                    Block
                   </button>
                 </div>
               )}
@@ -154,13 +154,13 @@ const FriendCard = ({
               onClick={() => onConfirm(user.id)}
               className="px-3 py-1.5 text-xs font-medium rounded-lg bg-blue-600 hover:bg-blue-700 text-white  flex items-center justify-center gap-1"
             >
-              <UserCheck className="w-3.5 h-3.5" /> কনফার্ম
+              <UserCheck className="w-3.5 h-3.5" /> Confirm
             </button>
             <button
               onClick={() => onRemove(user.id)}
               className="px-3 py-1.5 text-xs font-medium rounded-lg bg-gray-200 hover:bg-gray-300 text-gray-800  flex items-center justify-center gap-1"
             >
-              <UserX className="w-3.5 h-3.5" /> ডিলিট
+              <UserX className="w-3.5 h-3.5" /> Delete
             </button>
           </div>
         )}

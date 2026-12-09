@@ -24,6 +24,21 @@ const api = axios.create({
   headers: { "Content-Type": "application/json" },
 });
 
+// --- একাধিক 401 রিকোয়েস্ট একসাথে সামলানোর জন্য Queue ভেরিয়েবল ---
+let isRefreshing = false;
+let failedQueue = [];
+
+const processQueue = (error, token = null) => {
+  failedQueue.forEach((prom) => {
+    if (error) {
+      prom.reject(error);
+    } else {
+      prom.resolve(token);
+    }
+  });
+  failedQueue = [];
+};
+
 api.interceptors.request.use(
   (config) => {
     const accessToken = store.getState().auth.token;
@@ -62,7 +77,19 @@ api.interceptors.response.use(
       !originalRequest._retry &&
       !isAuthRequest
     ) {
+      // ১. যদি ইতিমধ্যে অন্য একটি রিকোয়েস্ট টোকেন রিফ্রেশ করতে গিয়ে থাকে, তবে এটি কিউতে অপেক্ষা করবে
+      if (isRefreshing) {
+        return new Promise((resolve, reject) => {
+          failedQueue.push({ resolve, reject });
+        })
+          .then((token) => {
+            originalRequest.headers["Authorization"] = `Bearer ${token}`;
+            return api(originalRequest);
+          })
+          .catch((err) => Promise.reject(err));
+      }
       originalRequest._retry = true; // ইনফিনিট লুপ আটকানোর জন্য ফ্ল্যাগ
+      isRefreshing = true; // ২. দরজা লক করে দেওয়া হলো, যাতে আর কেউ এখন রিফ্রেশ কল না করে
       try {
         // ব্যাকএন্ডে রিফ্রেশ টোকেন রিকোয়েস্ট পাঠানো (কুকি অটোমেটিক যাবে)
         // নোট: এখানে মূল axios ব্যবহার করা ভালো, যাতে ইন্টারসেপ্টর লুপে না পড়ে
@@ -74,16 +101,24 @@ api.interceptors.response.use(
         //console.log(response?.data);
 
         const newAccessToken = response?.data?.data?.accessToken;
+        if (!newAccessToken) {
+          throw new Error("No access token returned from refresh endpoint");
+        }
         //console.log(newAccessToken);
         // নতুন Access Token দিয়ে Redux Store আপডেট করা
         store.dispatch(setCredentials({ token: newAccessToken }));
+        // অপেক্ষমাণ বাকি সব রিকোয়েস্টকে নতুন টোকেন দিয়ে চালু করে দেওয়া
+        processQueue(null, newAccessToken);
         // ফেইল হওয়া রিকোয়েস্টের হেডারে নতুন টোকেন বসানো
         originalRequest.headers["Authorization"] = `Bearer ${newAccessToken}`;
         return api(originalRequest);
       } catch (refreshError) {
+        processQueue(refreshError, null);
         // রিফ্রেশ টোকেনও এক্সপায়ার হয়ে গেলে ইউজারকে লগআউট করে দেওয়া
         store.dispatch(logout());
         return Promise.reject(refreshError);
+      } finally {
+        isRefreshing = false;
       }
     }
 

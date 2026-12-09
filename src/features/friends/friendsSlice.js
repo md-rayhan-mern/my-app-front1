@@ -8,7 +8,7 @@ export const fetchFriendList = createAsyncThunk(
     try {
       const fetchFriendListUrl = import.meta.env.VITE_FRIENDS;
       const response = await Api.get(`${fetchFriendListUrl}?status=${status}`);
-      console.log(response);
+      //console.log(response);
       return {
         status,
         data: response?.data || [],
@@ -79,12 +79,60 @@ export const removeFriendship = createAsyncThunk(
     }
   },
 );
+// ৫. পেজিনেশনসহ বাকি সব ইউজারদের তালিকা আনা (নতুন রিকোয়েস্ট পাঠানোর জন্য)
+export const fetchAvailableUsers = createAsyncThunk(
+  "friendship/fetchAvailableUsers",
+  async ({ page = 1, limit = 12 } = {}, { rejectWithValue }) => {
+    try {
+      const url =
+        import.meta.env.VITE_AVAILABLE_USERS ||
+        "/api/v1/friends/available-users";
+      const response = await Api.get(`${url}?page=${page}&limit=${limit}`);
+      return {
+        page,
+        users: response?.data || [],
+        meta: response?.meta || { total: 0, page: 1, hasMore: false },
+      };
+    } catch (error) {
+      return rejectWithValue(
+        error.response?.data?.message || "ইউজার তালিকা লোড করতে সমস্যা হয়েছে",
+      );
+    }
+  },
+);
+
+// ৬. পেজিনেশনসহ স্পেশাল ফ্রেন্ড সাজেশন আনা
+export const fetchFriendSuggestions = createAsyncThunk(
+  "friendship/fetchSuggestions",
+  async ({ page = 1, limit = 12 } = {}, { rejectWithValue }) => {
+    try {
+      const url =
+        import.meta.env.VITE_FRIEND_SUGGESTIONS ||
+        "/api/v1/friends/suggestions";
+      const response = await Api.get(`${url}?page=${page}&limit=${limit}`);
+      return {
+        page,
+        suggestions: response?.data || [],
+        meta: response?.meta || { total: 0, page: 1, hasMore: false },
+      };
+    } catch (error) {
+      return rejectWithValue(
+        error.response?.data?.message || "সাজেশন লোড করতে সমস্যা হয়েছে",
+      );
+    }
+  },
+);
 //Initial state
 const initialState = {
   friends: [], // গ্রহণ করা বন্ধুদের তালিকা
   pendingRequests: [], // আমার কাছে আসা পেন্ডিং রিকোয়েস্ট (এর .length দিয়েই কাউন্ট দেখাবেন)
   sentRequests: [], // আমি যাদের রিকোয়েস্ট পাঠিয়েছি তাদের ID
+  availableUsers: [], // <-- নতুন: রিকোয়েস্ট পাঠানোর জন্য বাকি ইউজাররা
+  availableMeta: { total: 0, page: 1, hasMore: false }, // <-- নতুন: পেজিনেশন তথ্য
+  suggestions: [], // <-- নতুন: স্পেশাল সাজেশন
+  suggestionsMeta: { total: 0, page: 1, hasMore: false }, // <-- নতুন: পেজিনেশন তথ্য
   loading: false,
+  moreLoading: false, // <-- নতুন: 'See More' বাটনের লোডার
   actionLoading: false,
   error: null,
 };
@@ -124,6 +172,8 @@ const friendsSlice = createSlice({
         state.error = null;
       })
       .addCase(fetchFriendList.fulfilled, (state, action) => {
+        console.log(action.payload);
+
         state.loading = false;
         if (action.payload.status === "pending") {
           state.pendingRequests = action.payload.data;

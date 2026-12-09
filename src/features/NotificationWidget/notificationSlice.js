@@ -10,7 +10,7 @@ export const fetchNotifications = createAsyncThunk(
       const response = await Api.get(
         `${notificationsUrl}?page=${page}&limit=${limit}`,
       );
-      console.log(response);
+      //console.log(response);
       return response?.data;
     } catch (error) {
       return rejectWithValue(

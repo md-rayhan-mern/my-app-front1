@@ -18,7 +18,7 @@ const Feed = () => {
     error, // কোনো এরর আসলে তার মেসেজ
   } = useSelector((state) => state.posts);
   //console.log(posts[0]?.media[0]?.url);
-  console.log(posts);
+  //console.log(posts);
 
   // ২. প্রথমবার কম্পোনেন্ট লোড হলে প্রথম ১০টি পোস্ট নিয়ে আসা
   useEffect(() => {
@@ -67,21 +67,21 @@ const Feed = () => {
         {/* এরর মেসেজ */}
         {error && (
           <div className="p-3 mb-4 text-sm text-red-700 bg-red-100 rounded-lg text-center">
-            সমস্যা হয়েছে: {error}
+            There is a problem.: {error}
           </div>
         )}
 
         {/* প্রথমবার লোড হওয়ার সময় লোডার */}
         {loading && posts.length === 0 && (
           <div className="text-center py-10 text-gray-500 animate-pulse">
-            নিউজফিড লোড হচ্ছে...
+            News feed is loading...
           </div>
         )}
 
         {/* পোস্ট না থাকলে মেসেজ */}
         {!loading && posts.length === 0 && !error && (
           <div className="text-center py-10 bg-white rounded-lg shadow-sm text-gray-500">
-            দেখানোর মতো কোনো পোস্ট নেই।
+            There are no posts to show.
           </div>
         )}
         {/* পোস্ট লিস্ট রেন্ডার করা */}
@@ -101,14 +101,14 @@ const Feed = () => {
         {/* নিচের ইনফিনিট স্ক্রল লোডার */}
         {loading && posts.length > 0 && (
           <div className="text-center py-6 text-sm text-blue-600 font-medium">
-            আরও পোস্ট লোড হচ্ছে...
+            Loading more posts...
           </div>
         )}
 
         {/* সব পোস্ট শেষ হয়ে গেলে */}
         {!hasMore && posts.length > 0 && (
           <div className="text-center py-6 text-xs sm:text-sm text-gray-500">
-            আপনি সব পোস্ট দেখে ফেলেছেন! 🎉
+            You have seen all the posts! 🎉
           </div>
         )}
         {/* লুপের বাইরে একদম নিচে বাটনটি থাকবে */}
