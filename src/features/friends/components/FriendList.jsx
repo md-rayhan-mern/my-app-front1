@@ -1,8 +1,9 @@
 import React, { useState } from "react";
 import { Users } from "lucide-react";
-import { useSelector } from "react-redux";
+import { useSelector, useDispatch } from "react-redux";
 import FriendCard from "./FriendCard.jsx";
 import SerchBox from "./SerchBox.jsx";
+import { fetchFriendList, fetchFriendSuggestions } from "../friendsSlice.js";
 
 // ডামি ডেটা
 const initialFriendsData = [
@@ -56,12 +57,19 @@ const initialFriendsData = [
   },
 ];
 const FriendList = () => {
+  const dispatch = useDispatch();
   const [users, setUsers] = useState(initialFriendsData);
+  const { user } = useSelector((state) => state.auth);
+  //console.log(user?.friendsCount);
   const [activeTab, setActiveTab] = useState("all");
   const [searchQuery, setSearchQuery] = useState("");
   const [sentRequests, setSentRequests] = useState([]);
-  const { friends, pendingRequests } = useSelector((state) => state.friendship);
-  console.log(friends);
+  const { friends, pendingRequests, availableUsers, loading } = useSelector(
+    (state) => state.friendship,
+  );
+  console.log(friends?.length);
+  console.log(pendingRequests?.length);
+  console.log(availableUsers);
 
   // ফিল্টারিং লজিক
   const filteredUsers = users.filter((user) => {
@@ -95,11 +103,25 @@ const FriendList = () => {
     );
   };
 
-  const friendsCount = users.filter((u) => u.status === "friend").length;
   const requestsCount = users.filter((u) => u.status === "request").length;
   const suggestionsCount = users.filter(
     (u) => u.status === "suggestion",
   ).length;
+  // ১. বন্ধুদের লিস্ট আনার হ্যান্ডলার
+  const handleLoadFriends = () => {
+    setActiveTab("all");
+    dispatch(fetchFriendList("accepted"));
+  };
+  // ২. আমার কাছে আসা রিকোয়েস্ট লিস্ট আনার হ্যান্ডলার
+  const handleLoadPendingRequests = () => {
+    setActiveTab("requests");
+    dispatch(fetchFriendList("pending"));
+  };
+  // ২. আমার কাছে আসা রিকোয়েস্ট লিস্ট আনার হ্যান্ডলার
+  const handleSuggestions = () => {
+    setActiveTab("suggestions");
+    dispatch(fetchFriendSuggestions());
+  };
 
   return (
     <div className=" min-h-screen rounded-2xl bg-gray-100 py-4 px-2 sm:px-6 lg:px-8">
@@ -113,7 +135,7 @@ const FriendList = () => {
                 Friends
               </h1>
               <p className="text-sm text-gray-500 mt-0.5 whitespace-nowrap">
-                {friendsCount} Friends are connected.
+                {friends?.length} Friends are connected.
               </p>
             </div>
             {/* Serch Input */}
@@ -123,18 +145,18 @@ const FriendList = () => {
           {/* নেভিগেশন ট্যাব */}
           <div className="flex items-center gap-2 mt-5 overflow-x-auto pb-1">
             <button
-              onClick={() => setActiveTab("all")}
+              onClick={() => handleLoadFriends()}
               className={`px-4 py-2 rounded-full text-sm font-semibold whitespace-nowrap ${
                 activeTab === "all"
                   ? "bg-blue-100 text-blue-700"
                   : "bg-gray-100 text-gray-700 hover:bg-gray-200"
               }`}
             >
-              All friends ({friendsCount})
+              All friends ({friends?.length})
             </button>
 
             <button
-              onClick={() => setActiveTab("requests")}
+              onClick={() => handleLoadPendingRequests()}
               className={`px-4 py-2 rounded-full text-sm font-semibold whitespace-nowrap flex items-center gap-1.5 ${
                 activeTab === "requests"
                   ? "bg-blue-100 text-blue-700"
@@ -142,15 +164,15 @@ const FriendList = () => {
               }`}
             >
               Friend Request
-              {requestsCount > 0 && (
+              {pendingRequests?.length > 0 && (
                 <span className="bg-red-500 text-white text-xs px-2 py-0.5 rounded-full">
-                  {requestsCount}
+                  {pendingRequests?.length}
                 </span>
               )}
             </button>
 
             <button
-              onClick={() => setActiveTab("suggestions")}
+              onClick={() => handleSuggestions()}
               className={`px-4 py-2 flex items-center gap-1.5  rounded-full text-sm font-semibold whitespace-nowrap ${
                 activeTab === "suggestions"
                   ? "bg-blue-100 text-blue-700"
@@ -176,7 +198,7 @@ const FriendList = () => {
             </div>
           ) : (
             <div className="grid grid-cols-1 gap-2.5">
-              {filteredUsers.map((user) => (
+              {friends.map((user) => (
                 <FriendCard
                   key={user.id}
                   user={user}

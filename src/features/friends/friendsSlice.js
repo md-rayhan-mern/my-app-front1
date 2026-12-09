@@ -8,7 +8,6 @@ export const fetchFriendList = createAsyncThunk(
     try {
       const fetchFriendListUrl = import.meta.env.VITE_FRIENDS;
       const response = await Api.get(`${fetchFriendListUrl}?status=${status}`);
-      //console.log(response);
       return {
         status,
         data: response?.data || [],
@@ -28,7 +27,6 @@ export const sendFriendRequest = createAsyncThunk(
     try {
       const sendFriendRequestUrl = import.meta.env.VITE_FRIEND_REQUESTS;
       const response = await Api.post(`${sendFriendRequestUrl}/${recipientId}`);
-      console.log(response);
       return {
         recipientId,
         data: response?.data,
@@ -50,7 +48,6 @@ export const acceptFriendRequest = createAsyncThunk(
       const response = await Api.patch(
         `${acceptFriendRequestUrl}/${requesterId}`,
       );
-      console.log(response);
       return {
         requesterId,
         data: response?.data,
@@ -63,14 +60,14 @@ export const acceptFriendRequest = createAsyncThunk(
     }
   },
 );
+
 // ৪. রিকোয়েস্ট বাতিল (Cancel/Reject) বা আনফ্রেন্ড করা
 export const removeFriendship = createAsyncThunk(
   "friendship/remove",
   async (friendId, { rejectWithValue }) => {
     try {
       const removeFriendshipUrl = import.meta.env.VITE_FRIEND_REMOVE;
-      const response = await Api.delete(`${removeFriendshipUrl}/${friendId}`);
-      console.log(response);
+      await Api.delete(`${removeFriendshipUrl}/${friendId}`);
       return friendId;
     } catch (error) {
       return rejectWithValue(
@@ -79,7 +76,8 @@ export const removeFriendship = createAsyncThunk(
     }
   },
 );
-// ৫. পেজিনেশনসহ বাকি সব ইউজারদের তালিকা আনা (নতুন রিকোয়েস্ট পাঠানোর জন্য)
+
+// ৫. পেজিনেশনসহ বাকি সব ইউজারদের তালিকা আনা
 export const fetchAvailableUsers = createAsyncThunk(
   "friendship/fetchAvailableUsers",
   async ({ page = 1, limit = 12 } = {}, { rejectWithValue }) => {
@@ -122,28 +120,27 @@ export const fetchFriendSuggestions = createAsyncThunk(
     }
   },
 );
-//Initial state
+
 const initialState = {
-  friends: [], // গ্রহণ করা বন্ধুদের তালিকা
-  pendingRequests: [], // আমার কাছে আসা পেন্ডিং রিকোয়েস্ট (এর .length দিয়েই কাউন্ট দেখাবেন)
-  sentRequests: [], // আমি যাদের রিকোয়েস্ট পাঠিয়েছি তাদের ID
-  availableUsers: [], // <-- নতুন: রিকোয়েস্ট পাঠানোর জন্য বাকি ইউজাররা
-  availableMeta: { total: 0, page: 1, hasMore: false }, // <-- নতুন: পেজিনেশন তথ্য
-  suggestions: [], // <-- নতুন: স্পেশাল সাজেশন
-  suggestionsMeta: { total: 0, page: 1, hasMore: false }, // <-- নতুন: পেজিনেশন তথ্য
+  friends: [],
+  pendingRequests: [],
+  sentRequests: [],
+  availableUsers: [],
+  availableMeta: { total: 0, page: 1, hasMore: false },
+  suggestions: [],
+  suggestionsMeta: { total: 0, page: 1, hasMore: false },
   loading: false,
-  moreLoading: false, // <-- নতুন: 'See More' বাটনের লোডার
+  moreLoading: false,
   actionLoading: false,
   error: null,
 };
-//Slice
+
 const friendsSlice = createSlice({
   name: "friendship",
   initialState,
   reducers: {
-    // সকেট থেকে রিয়েল-টাইম 'friend_request' এলে পেন্ডিং লিস্টে যোগ করার জন্য
     addRealTimeFriendRequest: (state, action) => {
-      const notif = action.payload; // এতে sender অবজেক্ট থাকে
+      const notif = action.payload;
       if (!notif?.sender?._id) return;
 
       const exists = state.pendingRequests.some(
@@ -154,7 +151,7 @@ const friendsSlice = createSlice({
           _id: notif._id,
           status: "pending",
           createdAt: notif.createdAt,
-          friend: notif.sender, // { _id, name, email, profilePic }
+          friend: notif.sender,
         });
       }
     },
@@ -162,18 +159,18 @@ const friendsSlice = createSlice({
       state.friends = [];
       state.pendingRequests = [];
       state.sentRequests = [];
+      state.availableUsers = [];
+      state.suggestions = [];
     },
   },
   extraReducers: (builder) => {
-    // fetchFriendsOrRequests
     builder
+      // fetchFriendList
       .addCase(fetchFriendList.pending, (state) => {
         state.loading = true;
         state.error = null;
       })
       .addCase(fetchFriendList.fulfilled, (state, action) => {
-        console.log(action.payload);
-
         state.loading = false;
         if (action.payload.status === "pending") {
           state.pendingRequests = action.payload.data;
@@ -192,8 +189,9 @@ const friendsSlice = createSlice({
       })
       .addCase(sendFriendRequest.fulfilled, (state, action) => {
         state.actionLoading = false;
-        if (!state.sentRequests.includes(action.payload.recipientId)) {
-          state.sentRequests.push(action.payload.recipientId);
+        const { recipientId } = action.payload;
+        if (!state.sentRequests.includes(recipientId)) {
+          state.sentRequests.push(recipientId);
         }
       })
       .addCase(sendFriendRequest.rejected, (state, action) => {
@@ -204,7 +202,6 @@ const friendsSlice = createSlice({
       // acceptFriendRequest
       .addCase(acceptFriendRequest.fulfilled, (state, action) => {
         const { requesterId } = action.payload;
-        // পেন্ডিং লিস্ট থেকে খুঁজে বের করে ফ্রেন্ড লিস্টে নিয়ে যাওয়া
         const acceptedItem = state.pendingRequests.find(
           (req) => req.friend?._id === requesterId,
         );
@@ -216,7 +213,7 @@ const friendsSlice = createSlice({
         }
       })
 
-      // removeFriendship (Cancel / Reject / Unfriend)
+      // removeFriendship
       .addCase(removeFriendship.fulfilled, (state, action) => {
         const targetId = action.payload;
         state.pendingRequests = state.pendingRequests.filter(
@@ -226,9 +223,54 @@ const friendsSlice = createSlice({
           (item) => item.friend?._id !== targetId,
         );
         state.sentRequests = state.sentRequests.filter((id) => id !== targetId);
+      })
+
+      // fetchAvailableUsers
+      .addCase(fetchAvailableUsers.pending, (state, action) => {
+        if (action.meta.arg?.page > 1) {
+          state.moreLoading = true;
+        } else {
+          state.loading = true;
+        }
+      })
+      .addCase(fetchAvailableUsers.fulfilled, (state, action) => {
+        state.loading = false;
+        state.moreLoading = false;
+        const { page, users, meta } = action.payload;
+        state.availableUsers =
+          page === 1 ? users : [...state.availableUsers, ...users];
+        state.availableMeta = meta;
+      })
+      .addCase(fetchAvailableUsers.rejected, (state, action) => {
+        state.loading = false;
+        state.moreLoading = false;
+        state.error = action.payload;
+      })
+
+      // fetchFriendSuggestions
+      .addCase(fetchFriendSuggestions.pending, (state, action) => {
+        if (action.meta.arg?.page > 1) {
+          state.moreLoading = true;
+        } else {
+          state.loading = true;
+        }
+      })
+      .addCase(fetchFriendSuggestions.fulfilled, (state, action) => {
+        state.loading = false;
+        state.moreLoading = false;
+        const { page, suggestions, meta } = action.payload;
+        state.suggestions =
+          page === 1 ? suggestions : [...state.suggestions, ...suggestions];
+        state.suggestionsMeta = meta;
+      })
+      .addCase(fetchFriendSuggestions.rejected, (state, action) => {
+        state.loading = false;
+        state.moreLoading = false;
+        state.error = action.payload;
       });
   },
 });
+
 export const { addRealTimeFriendRequest, clearFriendshipState } =
   friendsSlice.actions;
 export default friendsSlice.reducer;
