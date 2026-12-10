@@ -18,7 +18,7 @@ const Feed = () => {
     error, // কোনো এরর আসলে তার মেসেজ
   } = useSelector((state) => state.posts);
   //console.log(posts[0]?.media[0]?.url);
-  //console.log(posts);
+  // console.log(posts);
 
   // ২. প্রথমবার কম্পোনেন্ট লোড হলে প্রথম ১০টি পোস্ট নিয়ে আসা
   useEffect(() => {

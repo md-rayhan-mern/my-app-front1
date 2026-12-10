@@ -3,12 +3,17 @@ import { Users } from "lucide-react";
 import { useSelector, useDispatch } from "react-redux";
 import FriendCard from "./FriendCard.jsx";
 import SerchBox from "./SerchBox.jsx";
-import { fetchFriendList, fetchFriendSuggestions } from "../friendsSlice.js";
+import {
+  fetchFriendList,
+  fetchFriendSuggestions,
+  acceptFriendRequest,
+  fetchAvailableUsers,
+} from "../friendsSlice.js";
 
 // ডামি ডেটা
 const initialFriendsData = [
   {
-    id: 1,
+    _id: 1,
     name: "তানভীর আহমেদ",
     mutualFriends: 14,
     avatar: "https://unsplash.com",
@@ -16,7 +21,7 @@ const initialFriendsData = [
     isOnline: true,
   },
   {
-    id: 2,
+    _id: 2,
     name: "নুসরাত জাহান মিম",
     mutualFriends: 28,
     avatar: "https://unsplash.com",
@@ -24,7 +29,7 @@ const initialFriendsData = [
     isOnline: false,
   },
   {
-    id: 3,
+    _id: 3,
     name: "সাকিব আল হাসান",
     mutualFriends: 5,
     avatar: "https://unsplash.com",
@@ -32,7 +37,7 @@ const initialFriendsData = [
     isOnline: true,
   },
   {
-    id: 4,
+    _id: 4,
     name: "ফারহানা আক্তার",
     mutualFriends: 42,
     avatar: "https://unsplash.com",
@@ -40,7 +45,7 @@ const initialFriendsData = [
     isOnline: true,
   },
   {
-    id: 5,
+    _id: 5,
     name: "রাফিউল ইসলাম",
     mutualFriends: 9,
     avatar: "https://unsplash.com",
@@ -48,7 +53,7 @@ const initialFriendsData = [
     isOnline: false,
   },
   {
-    id: 6,
+    _id: 6,
     name: "সাদিয়া আফরিন",
     mutualFriends: 19,
     avatar: "https://unsplash.com",
@@ -58,21 +63,35 @@ const initialFriendsData = [
 ];
 const FriendList = () => {
   const dispatch = useDispatch();
-  const [users, setUsers] = useState(initialFriendsData);
+  //const [users, setUsers] = useState(initialFriendsData);
   const { user } = useSelector((state) => state.auth);
-  //console.log(user?.friendsCount);
+  console.log(user._id);
   const [activeTab, setActiveTab] = useState("all");
   const [searchQuery, setSearchQuery] = useState("");
-  const [sentRequests, setSentRequests] = useState([]);
-  const { friends, pendingRequests, availableUsers, loading } = useSelector(
-    (state) => state.friendship,
-  );
-  console.log(friends?.length);
-  console.log(pendingRequests?.length);
+  //const [sentRequests, setSentRequests] = useState([]);
+  const {
+    friends,
+    pendingRequests,
+    sentRequests,
+    availableUsers,
+    availableMeta,
+    suggestions,
+    suggestionsMeta,
+    loading,
+    moreLoading,
+    actionLoading,
+    error,
+  } = useSelector((state) => state.friendship);
+  console.log(friends);
+  console.log(suggestions);
+  console.log(pendingRequests);
   console.log(availableUsers);
+  console.log(availableMeta);
 
   // ফিল্টারিং লজিক
-  const filteredUsers = users.filter((user) => {
+  const filteredUsers = initialFriendsData.filter((user) => {
+    //console.log(user);
+
     const matchesSearch = user.name
       .toLowerCase()
       .includes(searchQuery.toLowerCase());
@@ -83,34 +102,24 @@ const FriendList = () => {
       return user.status === "suggestion" && matchesSearch;
     return matchesSearch;
   });
+  // const requestsCount = friends.filter((u) => u.status === "request").length;
+  // console.log(requestsCount);
 
-  // অ্যাকশন ফাংশনসমূহ
-  const handleConfirmRequest = (id) => {
-    setUsers(
-      users.map((user) =>
-        user.id === id ? { ...user, status: "friend" } : user,
-      ),
-    );
-  };
-
-  const handleRemoveUser = (id) => {
-    setUsers(users.filter((user) => user.id !== id));
-  };
-
-  const handleAddFriend = (id) => {
-    setSentRequests((prev) =>
-      prev.includes(id) ? prev.filter((reqId) => reqId !== id) : [...prev, id],
-    );
-  };
-
-  const requestsCount = users.filter((u) => u.status === "request").length;
-  const suggestionsCount = users.filter(
-    (u) => u.status === "suggestion",
-  ).length;
-  // ১. বন্ধুদের লিস্ট আনার হ্যান্ডলার
   const handleLoadFriends = () => {
     setActiveTab("all");
     dispatch(fetchFriendList("accepted"));
+    //dispatch(fetchAvailableUsers());
+  };
+  // ২. পরের পেজ লোড করার হ্যান্ডলার ফাংশন
+  const handleLoadMoreUsers = () => {
+    if (availableMeta?.hasMore && !moreLoading) {
+      dispatch(
+        fetchAvailableUsers({
+          page: availableMeta.page + 1,
+          limit: 12,
+        }),
+      );
+    }
   };
   // ২. আমার কাছে আসা রিকোয়েস্ট লিস্ট আনার হ্যান্ডলার
   const handleLoadPendingRequests = () => {
@@ -180,9 +189,9 @@ const FriendList = () => {
               }`}
             >
               Suggestions
-              {suggestionsCount > 0 && (
+              {suggestions > 0 && (
                 <span className="bg-red-500 text-white text-xs px-2 py-0.5 rounded-full">
-                  {suggestionsCount}
+                  {suggestions?.length}
                 </span>
               )}
             </button>
@@ -199,14 +208,7 @@ const FriendList = () => {
           ) : (
             <div className="grid grid-cols-1 gap-2.5">
               {friends.map((user) => (
-                <FriendCard
-                  key={user.id}
-                  user={user}
-                  isRequestSent={sentRequests.includes(user.id)}
-                  onConfirm={handleConfirmRequest}
-                  onRemove={handleRemoveUser}
-                  onAddFriend={handleAddFriend}
-                />
+                <FriendCard key={user._id} user={user} />
               ))}
             </div>
           )}

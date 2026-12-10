@@ -49,7 +49,12 @@ api.interceptors.request.use(
       config.headers.Authorization = `Bearer ${accessToken}`;
     }
     if (config.data instanceof FormData) {
-      delete config.headers["Content-Type"];
+      // নতুন ও পুরনো সব Axios ভার্সনে Content-Type সরিয়ে multipart/form-data সেট করার নিরাপদ উপায়
+      if (typeof config.headers.delete === "function") {
+        config.headers.delete("Content-Type");
+      } else {
+        delete config.headers["Content-Type"];
+      }
       config.timeout = 120000;
     }
     return config;

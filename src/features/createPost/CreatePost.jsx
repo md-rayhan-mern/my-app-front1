@@ -24,6 +24,7 @@ const CreatePost = ({ currentUser, onSuccess }) => {
 
   const dispatch = useDispatch();
   const { isSubmitting } = useSelector((state) => state.createPost);
+  console.log(isSubmitting);
 
   const fileInputRef = useRef(null);
 
@@ -96,6 +97,7 @@ const CreatePost = ({ currentUser, onSuccess }) => {
     const formData = new FormData();
     formData.append("content", content.trim());
     formData.append("privacy", privacy);
+    //console.log(formData);
 
     // একাধিক ফাইল 'media' নামে অ্যাপেন্ড করা হচ্ছে (Multer array এর জন্য)
     mediaFiles.forEach((item) => {

@@ -10,15 +10,10 @@ import {
   Ban,
 } from "lucide-react";
 
-const FriendCard = ({
-  user,
-  isRequestSent,
-  onConfirm,
-  onRemove,
-  onAddFriend,
-}) => {
+const FriendCard = ({ user }) => {
   // ১. ড্রপডাউন মেনু খোলা বা বন্ধ রাখার স্টেট
   const [showMenu, setShowMenu] = useState(false);
+  const isRequestSent = false; // {sentRequests.includes(user._id)}
   const menuRef = useRef(null);
   // মেনুর বাইরে ক্লিক করলে মেনু বন্ধ করার জন্য
   useEffect(() => {
@@ -30,6 +25,21 @@ const FriendCard = ({
     document.addEventListener("mousedown", handleClickOutside);
     return () => document.removeEventListener("mousedown", handleClickOutside);
   }, []);
+  const onAddFriend = (id) => {
+    setSentRequests((prev) =>
+      prev.includes(id) ? prev.filter((reqId) => reqId !== id) : [...prev, id],
+    );
+  };
+  const onRemove = (id) => {
+    setUsers(user.filter((user) => user.id !== id));
+  };
+  const onConfirm = (id) => {
+    setUsers(
+      user.map((user) =>
+        user.id === id ? { ...user, status: "friend" } : user,
+      ),
+    );
+  };
   return (
     <div className="flex items-center justify-between p-2.5 rounded-xl border border-gray-200 hover:shadow-md transition-shadow bg-white">
       {/* বাম পাশ: প্রোফাইল ছবি ও নাম */}

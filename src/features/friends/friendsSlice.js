@@ -80,7 +80,7 @@ export const removeFriendship = createAsyncThunk(
 // ৫. পেজিনেশনসহ বাকি সব ইউজারদের তালিকা আনা
 export const fetchAvailableUsers = createAsyncThunk(
   "friendship/fetchAvailableUsers",
-  async ({ page = 1, limit = 12 } = {}, { rejectWithValue }) => {
+  async ({ page = 1, limit = 2 } = {}, { rejectWithValue }) => {
     try {
       const url =
         import.meta.env.VITE_AVAILABLE_USERS ||
@@ -102,7 +102,7 @@ export const fetchAvailableUsers = createAsyncThunk(
 // ৬. পেজিনেশনসহ স্পেশাল ফ্রেন্ড সাজেশন আনা
 export const fetchFriendSuggestions = createAsyncThunk(
   "friendship/fetchSuggestions",
-  async ({ page = 1, limit = 12 } = {}, { rejectWithValue }) => {
+  async ({ page = 1, limit = 5 } = {}, { rejectWithValue }) => {
     try {
       const url =
         import.meta.env.VITE_FRIEND_SUGGESTIONS ||
