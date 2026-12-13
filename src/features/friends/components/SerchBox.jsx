@@ -1,18 +1,69 @@
-import { useState } from "react";
-import { Search } from "lucide-react";
+import { useEffect } from "react";
+import { Search, X, Loader2 } from "lucide-react";
+import { useDispatch, useSelector } from "react-redux";
+import { useDebounce } from "../../../hooks/useDebounce.js";
+import { searchUsersThunk, clearSearchResults } from "../friendsSlice.js";
 
-const SerchBox = () => {
-  const [searchQuery, setSearchQuery] = useState("");
+const SerchBox = ({ searchQuery, setSearchQuery, activeTab }) => {
+  const dispatch = useDispatch();
+  const { searchLoading } = useSelector((state) => state.friendship);
+  const debouncedQuery = useDebounce(searchQuery, 500);
+
+  // ট্যাব অনুযায়ী ফিল্টার নির্ধারণ
+  const getSearchFilter = () => {
+    if (activeTab === "all") return "friends";
+    if (activeTab === "suggestions") return "non_friends";
+    return "all";
+  };
+
+  useEffect(() => {
+    const trimmed = debouncedQuery.trim();
+    if (!trimmed) {
+      dispatch(clearSearchResults());
+      return;
+    }
+
+    dispatch(
+      searchUsersThunk({
+        query: trimmed,
+        filter: getSearchFilter(),
+        page: 1,
+        limit: 12,
+      }),
+    );
+  }, [debouncedQuery, activeTab, dispatch]);
+
+  const handleClear = () => {
+    setSearchQuery("");
+    dispatch(clearSearchResults());
+  };
   return (
     <div className="relative w-full sm:w-72">
       <Search className="w-5 h-5 text-gray-400 absolute left-3 top-1/2 -translate-y-1/2" />
       <input
         type="text"
-        placeholder="বন্ধু খুঁজুন..."
+        placeholder={
+          activeTab === "all" ? "আপনার বন্ধু খুঁজুন..." : "নতুন বন্ধু খুঁজুন..."
+        }
         value={searchQuery}
         onChange={(e) => setSearchQuery(e.target.value)}
-        className="w-full pl-10 pr-4 py-2 bg-gray-100 focus:bg-white border border-transparent focus:border-blue-500 rounded-full text-sm outline-none transition-all"
+        className="w-full pl-10 pr-9 py-2 bg-gray-100 focus:bg-white border border-transparent focus:border-blue-500 rounded-full text-sm outline-none transition-all"
       />
+
+      {/* ডানপাশে লোডিং স্পিনার অথবা ক্লিয়ার (X) বাটন */}
+      {searchLoading ? (
+        <Loader2 className="w-4 h-4 text-blue-500 animate-spin absolute right-3 top-1/2 -translate-y-1/2" />
+      ) : (
+        searchQuery && (
+          <button
+            type="button"
+            onClick={handleClear}
+            className="text-gray-400 hover:text-gray-600 absolute right-3 top-1/2 -translate-y-1/2"
+          >
+            <X className="w-4 h-4" />
+          </button>
+        )
+      )}
     </div>
   );
 };

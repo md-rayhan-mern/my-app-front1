@@ -121,6 +121,32 @@ export const fetchFriendSuggestions = createAsyncThunk(
   },
 );
 
+// ৭. ফিল্টারসহ (all, friends, non_friends) ইউজার সার্চ করা
+export const searchUsersThunk = createAsyncThunk(
+  "friendship/searchUsers",
+  async (
+    { query, filter = "all", page = 1, limit = 12 },
+    { rejectWithValue },
+  ) => {
+    try {
+      const url =
+        import.meta.env.VITE_FRIEND_SEARCH || "/api/v1/friends/search";
+      const response = await Api.get(url, {
+        params: { q: query, filter, page, limit },
+      });
+      return {
+        page,
+        users: response?.data || [],
+        meta: response?.meta || { total: 0, page: 1, hasMore: false },
+      };
+    } catch (error) {
+      return rejectWithValue(
+        error.response?.data?.message || "সার্চ করতে সমস্যা হয়েছে",
+      );
+    }
+  },
+);
+
 const initialState = {
   friends: [],
   pendingRequests: [],
@@ -132,6 +158,9 @@ const initialState = {
   loading: false,
   moreLoading: false,
   actionLoading: false,
+  searchResults: [],
+  searchMeta: { total: 0, page: 1, hasMore: false },
+  searchLoading: false,
   error: null,
 };
 
@@ -161,6 +190,12 @@ const friendsSlice = createSlice({
       state.sentRequests = [];
       state.availableUsers = [];
       state.suggestions = [];
+      state.searchResults = [];
+    },
+    clearSearchResults: (state) => {
+      state.searchResults = [];
+      state.searchMeta = { total: 0, page: 1, hasMore: false };
+      state.searchLoading = false;
     },
   },
   extraReducers: (builder) => {
@@ -267,10 +302,29 @@ const friendsSlice = createSlice({
         state.loading = false;
         state.moreLoading = false;
         state.error = action.payload;
+      })
+      // searchUsersThunk
+      .addCase(searchUsersThunk.pending, (state) => {
+        state.searchLoading = true;
+        state.error = null;
+      })
+      .addCase(searchUsersThunk.fulfilled, (state, action) => {
+        state.searchLoading = false;
+        const { page, users, meta } = action.payload;
+        state.searchResults =
+          page === 1 ? users : [...state.searchResults, ...users];
+        state.searchMeta = meta;
+      })
+      .addCase(searchUsersThunk.rejected, (state, action) => {
+        state.searchLoading = false;
+        state.error = action.payload;
       });
   },
 });
 
-export const { addRealTimeFriendRequest, clearFriendshipState } =
-  friendsSlice.actions;
+export const {
+  addRealTimeFriendRequest,
+  clearFriendshipState,
+  clearSearchResults,
+} = friendsSlice.actions;
 export default friendsSlice.reducer;
