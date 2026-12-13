@@ -17,6 +17,8 @@ import {
 } from "../friendsSlice";
 
 const FriendCard = ({ item }) => {
+  //console.log(item);
+
   const dispatch = useDispatch();
   const { sentRequests } = useSelector((state) => state.friendship);
   const [showMenu, setShowMenu] = useState(false);
@@ -24,7 +26,6 @@ const FriendCard = ({ item }) => {
   // ✅ ১. ডেটা নরমালাইজেশন (friend অবজেক্ট বা সরাসরি user অবজেক্ট দুটোই সাপোর্ট করবে)
   const userData = item?.friend ? item.friend : item;
   const targetUserId = userData?._id;
-
   // ✅ ২. স্ট্যাটাস নির্ধারণ ('friend' | 'request' | 'suggestion')
   let cardStatus = "suggestion";
   if (item?.friendshipStatus === "friends" || item?.status === "accepted") {
@@ -214,11 +215,11 @@ const FriendCard = ({ item }) => {
             >
               {isRequestSent ? (
                 <>
-                  <Check className="w-3.5 h-3.5" /> পাঠানো হয়েছে
+                  <Check className="w-3.5 h-3.5" /> Request send
                 </>
               ) : (
                 <>
-                  <UserPlus className="w-3.5 h-3.5" /> অ্যাড ফ্রেন্ড
+                  <UserPlus className="w-3.5 h-3.5" /> Add friend
                 </>
               )}
             </button>
@@ -227,7 +228,7 @@ const FriendCard = ({ item }) => {
                 onClick={onRemove}
                 className="px-3 py-1.5 text-xs font-medium rounded-lg bg-gray-100 hover:bg-gray-200 text-gray-700"
               >
-                রিমুভ
+                Remove
               </button>
             )}
           </div>

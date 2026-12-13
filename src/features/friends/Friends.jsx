@@ -45,36 +45,6 @@ const Friends = () => {
   return (
     <div className="w-full  max-w-2xl mx-auto px-2 sm:px-4 py-4 bg-transparent min-h-screen">
       <FriendList />
-      <button
-        onClick={() => handleAcceptRequest("6af8a500f45d7e685cceaa33")}
-        className="px-4 py-2 bg-blue-500 text-white rounded-md hover:bg-blue-600 transition-colors"
-      >
-        acceptFriendRequest
-      </button>
-      <button
-        onClick={() => handleSendRequest("6b16dea27b92a1d54d197194")}
-        className="px-4 py-2 bg-blue-500 text-white rounded-md hover:bg-blue-600 transition-colors"
-      >
-        sendFriendRequest
-      </button>
-      <button
-        onClick={() => handleLoadFriends()}
-        className="px-4 py-2 bg-blue-500 text-white rounded-md hover:bg-blue-600 transition-colors"
-      >
-        loadFriends
-      </button>
-      <button
-        onClick={() => handleLoadPendingRequests()}
-        className="px-4 py-2 bg-blue-500 text-white rounded-md hover:bg-blue-600 transition-colors"
-      >
-        loadPendingRequests
-      </button>
-      <button
-        onClick={() => handleLoadAvailableUsers()}
-        className="px-4 py-2 bg-blue-500 text-white rounded-md hover:bg-blue-600 transition-colors"
-      >
-        loadAvailableUsers
-      </button>
     </div>
   );
 };

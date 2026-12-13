@@ -11,6 +11,7 @@ import {
 
 const NotificationDetails = ({ notification, onBack, onClose }) => {
   const navigate = useNavigate();
+  console.log(notification);
 
   if (!notification) return null;
 
@@ -48,11 +49,17 @@ const NotificationDetails = ({ notification, onBack, onClose }) => {
           </div>
           <div>
             <h4 className="text-base font-bold text-white leading-snug">
-              {notification.title}
+              {notification.type}
             </h4>
             <div className="flex items-center space-x-1.5 text-xs text-slate-400 mt-1">
               <Clock className="h-3.5 w-3.5 text-cyan-400" />
-              <span>{notification.time}</span>
+              <span>
+                {" "}
+                {new Date(notification.createdAt).toLocaleTimeString([], {
+                  hour: "2-digit",
+                  minute: "2-digit",
+                })}
+              </span>
             </div>
           </div>
         </div>
@@ -60,6 +67,7 @@ const NotificationDetails = ({ notification, onBack, onClose }) => {
         {/* Full Details Text */}
         <div className="p-3.5 rounded-xl bg-slate-800/60 border border-slate-700/70 text-sm text-slate-200 leading-relaxed whitespace-pre-line">
           {notification.fullDetails || notification.description}
+          thhsdfdskjfhdsfhsdkjfhsd
         </div>
 
         {/* Optional Action Link */}

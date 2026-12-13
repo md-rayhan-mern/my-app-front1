@@ -15,7 +15,7 @@ createRoot(document.getElementById("root")).render(
         reverseOrder={true}
         toastOptions={{
           // সব টোস্টের ডিফল্ট সময় (৯ সেকেন্ড)
-          duration: 1000,
+          duration: 9000,
           style: {
             background: "#333",
             color: "#fff",

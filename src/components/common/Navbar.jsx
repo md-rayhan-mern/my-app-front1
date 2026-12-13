@@ -22,6 +22,10 @@ import toast from "react-hot-toast";
 import { logoutUser } from "../../features/auth/authSlice.js";
 import MessengerDrawer from "../../features/MessengerDrawer/MessengerDrawer.jsx";
 import NotificationDropdown from "../../features/NotificationWidget/NotificationDropdown.jsx";
+import {
+  markAllNotificationsAsRead,
+  markNotificationAsRead,
+} from "../../features/NotificationWidget/notificationSlice.js";
 
 const Navbar = () => {
   const location = useLocation();
@@ -61,6 +65,10 @@ const Navbar = () => {
     },
   ]);
   const { isAuthenticated, user } = useSelector((state) => state.auth);
+  const { pendingRequests } = useSelector((state) => state.friendship);
+  const { unreadCount, items } = useSelector((state) => state.notifications);
+  // console.log(pendingRequests?.length);
+  //console.log(unreadCount);
 
   const profileDropdownRef = useRef(null);
   const categoryDropdownRef = useRef(null);
@@ -110,16 +118,14 @@ const Navbar = () => {
   }, []);
 
   // Count the number of unread notifications
-  const unreadNotifCount = notifications.filter((n) => !n.read).length;
+  // const unreadNotifCount = notifications.filter((n) => !n.read).length;
 
   const handleMarkAsRead = (id) => {
-    setNotifications((prev) =>
-      prev.map((n) => (n.id === id ? { ...n, read: true } : n)),
-    );
+    dispatch(markNotificationAsRead(id));
   };
 
   const handleMarkAllRead = () => {
-    setNotifications((prev) => prev.map((n) => ({ ...n, read: true })));
+    dispatch(markAllNotificationsAsRead());
   };
 
   // Logout function (import the logout action according to your Redux slice)
@@ -156,7 +162,6 @@ const Navbar = () => {
         ? "text-cyan-400 after:absolute after:bottom-0 after:left-2 after:right-2 after:h-[2.5px] after:bg-cyan-400 after:rounded-t-full"
         : "text-slate-400 hover:text-slate-200"
     }`;
-  const pendingRequestCount = 1;
   return (
     <>
       {/* ... All the code inside your navbar... */}
@@ -202,9 +207,11 @@ const Navbar = () => {
                 <div className="relative inline-flex items-center justify-center">
                   <UsersRound className="h-6 w-6 mb-1 group-hover:scale-110 transition-transform" />
                   {/* ঠিক আইকনের ডান কোণায় রাউন্ডেড রিকোয়েস্ট কাউন্ট ব্যাজ */}
-                  {pendingRequestCount > 0 && (
+                  {pendingRequests?.length > 0 && (
                     <span className="absolute -top-0.5 -right-3 flex items-center justify-center min-w-[18px] h-[18px] px-1 text-[10px] font-bold text-white bg-rose-500 rounded-full ring-2 ring-slate-900">
-                      {pendingRequestCount > 99 ? "99+" : pendingRequestCount}
+                      {pendingRequests?.length > 99
+                        ? "99+"
+                        : pendingRequests?.length}
                     </span>
                   )}
                 </div>
@@ -287,9 +294,9 @@ const Navbar = () => {
                 >
                   <MessageCircle className="h-6 w-6 transform group-hover:scale-110 transition-transform duration-300" />
                   {/* The count badge will be displayed only when logged in. */}
-                  {isAuthenticated && (
+                  {isAuthenticated && unreadCount > 0 && (
                     <span className="absolute top-1 right-1 h-4 w-4 rounded-full bg-cyan-500 text-slate-950 font-bold text-[10px] flex items-center justify-center">
-                      2
+                      {unreadCount > 99 ? "99+" : unreadCount}
                     </span>
                   )}
                 </button>
@@ -313,9 +320,9 @@ const Navbar = () => {
                 >
                   <Bell className="h-6 w-6 transform group-hover:scale-110 transition-transform duration-300" />
                   {/* The count badge will be displayed only when logged in. */}
-                  {isAuthenticated && unreadNotifCount > 0 && (
+                  {isAuthenticated && unreadCount > 0 && (
                     <span className="absolute top-1 right-1 h-4 w-4 min-w-[18px] px-1 rounded-full bg-rose-500 text-slate-950 font-bold text-[10px] flex items-center justify-center">
-                      {unreadNotifCount > 99 ? "99+" : unreadNotifCount}
+                      {unreadCount > 99 ? "99+" : unreadCount}
                     </span>
                   )}
                 </button>
@@ -323,7 +330,8 @@ const Navbar = () => {
                 {isAuthenticated && (
                   <NotificationDropdown
                     isOpen={isNotifOpen}
-                    notifications={notifications}
+                    notifications={items}
+                    unreadCount={unreadCount}
                     onMarkAsRead={handleMarkAsRead}
                     onMarkAllRead={handleMarkAllRead}
                     onClose={() => setIsNotifOpen(false)}
@@ -342,10 +350,10 @@ const Navbar = () => {
                     className="flex items-center space-x-2.5 bg-slate-800/90 hover:bg-slate-800 border border-slate-700 hover:border-cyan-500/50 px-3 py-1.5 rounded-xl transition-all duration-200 focus:outline-none"
                   >
                     {/* Profile picture (if no image is available, the first letter of the name will be displayed ) */}
-                    {user?.avatar || user?.photoURL || user?.image ? (
+                    {user?.profilePic || user?.photoURL || user?.image ? (
                       <img
-                        src={user?.avatar || user?.photoURL || user?.image}
-                        alt={user?.name || "User"}
+                        src={user?.profilePic || "./default-avatar.png"}
+                        alt={user?.name}
                         className="h-8 w-8 rounded-full object-cover border border-cyan-400"
                       />
                     ) : (
@@ -452,9 +460,9 @@ const Navbar = () => {
                   className="relative p-2 rounded-full bg-slate-800/90 text-slate-300  border border-slate-700/80 transition-transform active:scale-95"
                 >
                   <Bell className="h-5 w-5" />
-                  {isAuthenticated && unreadNotifCount > 0 && (
+                  {isAuthenticated && unreadCount > 0 && (
                     <span className="absolute top-0.5 -right-0.5 h-4 w-4 min-w-[18px] px-1 rounded-full bg-rose-500 text-white font-bold text-[10px] flex items-center justify-center">
-                      {unreadNotifCount > 99 ? "99+" : unreadNotifCount}
+                      {unreadCount > 99 ? "99+" : unreadCount}
                     </span>
                   )}
                 </button>
@@ -462,7 +470,8 @@ const Navbar = () => {
                 {isAuthenticated && (
                   <NotificationDropdown
                     isOpen={isNotifOpen}
-                    notifications={notifications}
+                    notifications={items}
+                    unreadCount={unreadCount}
                     onMarkAsRead={handleMarkAsRead}
                     onMarkAllRead={handleMarkAllRead}
                     onClose={() => setIsNotifOpen(false)}
@@ -580,9 +589,11 @@ const Navbar = () => {
               <div className="relative inline-flex items-center justify-center">
                 <UsersRound className="h-5 w-5 mb-0.5" />
                 {/* ঠিক আইকনের ডান কোণায় রাউন্ডেড রিকোয়েস্ট কাউন্ট ব্যাজ */}
-                {pendingRequestCount > 0 && (
+                {pendingRequests?.length > 0 && (
                   <span className="absolute -top-0.5 -right-4 flex items-center justify-center min-w-[18px] h-[18px] px-1 text-[10px] font-bold text-white bg-rose-500 rounded-full ring-2 ring-slate-900">
-                    {pendingRequestCount > 99 ? "99+" : pendingRequestCount}
+                    {pendingRequests?.length > 99
+                      ? "99+"
+                      : pendingRequests?.length}
                   </span>
                 )}
               </div>

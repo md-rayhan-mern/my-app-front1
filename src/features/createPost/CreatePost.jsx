@@ -24,7 +24,7 @@ const CreatePost = ({ currentUser, onSuccess }) => {
 
   const dispatch = useDispatch();
   const { isSubmitting } = useSelector((state) => state.createPost);
-  console.log(isSubmitting);
+  //console.log(isSubmitting);
 
   const fileInputRef = useRef(null);
 

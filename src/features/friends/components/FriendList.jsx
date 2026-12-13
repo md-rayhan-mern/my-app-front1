@@ -8,58 +8,6 @@ import {
   fetchFriendSuggestions,
   clearSearchResults,
 } from "../friendsSlice.js";
-
-// ডামি ডেটা
-const initialFriendsData = [
-  {
-    _id: 1,
-    name: "তানভীর আহমেদ",
-    mutualFriends: 14,
-    avatar: "https://unsplash.com",
-    status: "friend",
-    isOnline: true,
-  },
-  {
-    _id: 2,
-    name: "নুসরাত জাহান মিম",
-    mutualFriends: 28,
-    avatar: "https://unsplash.com",
-    status: "request",
-    isOnline: false,
-  },
-  {
-    _id: 3,
-    name: "সাকিব আল হাসান",
-    mutualFriends: 5,
-    avatar: "https://unsplash.com",
-    status: "suggestion",
-    isOnline: true,
-  },
-  {
-    _id: 4,
-    name: "ফারহানা আক্তার",
-    mutualFriends: 42,
-    avatar: "https://unsplash.com",
-    status: "friend",
-    isOnline: true,
-  },
-  {
-    _id: 5,
-    name: "রাফিউল ইসলাম",
-    mutualFriends: 9,
-    avatar: "https://unsplash.com",
-    status: "request",
-    isOnline: false,
-  },
-  {
-    _id: 6,
-    name: "সাদিয়া আফরিন",
-    mutualFriends: 19,
-    avatar: "https://unsplash.com",
-    status: "suggestion",
-    isOnline: false,
-  },
-];
 const FriendList = () => {
   const dispatch = useDispatch();
   const [activeTab, setActiveTab] = useState("all");
@@ -73,16 +21,16 @@ const FriendList = () => {
     searchLoading,
     loading,
   } = useSelector((state) => state.friendship);
+  // console.log(friends);
+  // console.log(pendingRequests);
+  // console.log(searchResults);
+  //console.log(friends);
+
   // ✅ পেইজ লোড হলে অটোমেটিক ফ্রেন্ড লিস্ট ও পেন্ডিং রিকোয়েস্ট আনার জন্য:
   useEffect(() => {
     dispatch(fetchFriendList("accepted"));
     dispatch(fetchFriendList("pending"));
   }, [dispatch]);
-  // console.log(friends);
-  // console.log(suggestions);
-  // console.log(pendingRequests);
-  // console.log(availableUsers);
-  // console.log(availableMeta);
 
   // const requestsCount = friends.filter((u) => u.status === "request").length;
   // console.log(requestsCount);

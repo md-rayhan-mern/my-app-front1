@@ -39,7 +39,7 @@ const SerchBox = ({ searchQuery, setSearchQuery, activeTab }) => {
   };
   return (
     <div className="relative w-full sm:w-72">
-      <Search className="w-5 h-5 text-gray-400 absolute left-3 top-1/2 -translate-y-1/2" />
+      <Search className="w-5 h-5 text-gray-700 absolute left-3 top-1/2 -translate-y-1/2" />
       <input
         type="text"
         placeholder={
@@ -47,7 +47,7 @@ const SerchBox = ({ searchQuery, setSearchQuery, activeTab }) => {
         }
         value={searchQuery}
         onChange={(e) => setSearchQuery(e.target.value)}
-        className="w-full pl-10 pr-9 py-2 bg-gray-100 focus:bg-white border border-transparent focus:border-blue-500 rounded-full text-sm outline-none transition-all"
+        className="w-full pl-10 pr-9 py-2 bg-gray-600 focus:bg-blue-500 border border-transparent focus:border-blue-500 rounded-full text-sm outline-none transition-all"
       />
 
       {/* ডানপাশে লোডিং স্পিনার অথবা ক্লিয়ার (X) বাটন */}
