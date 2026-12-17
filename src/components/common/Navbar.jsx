@@ -206,7 +206,7 @@ const Navbar = () => {
               >
                 <div className="relative inline-flex items-center justify-center">
                   <UsersRound className="h-6 w-6 mb-1 group-hover:scale-110 transition-transform" />
-                  {/* ঠিক আইকনের ডান কোণায় রাউন্ডেড রিকোয়েস্ট কাউন্ট ব্যাজ */}
+                  {/* Rounded request count badge at the icon's top-right corner */}
                   {pendingRequests?.length > 0 && (
                     <span className="absolute -top-0.5 -right-3 flex items-center justify-center min-w-[18px] h-[18px] px-1 text-[10px] font-bold text-white bg-rose-500 rounded-full ring-2 ring-slate-900">
                       {pendingRequests?.length > 99

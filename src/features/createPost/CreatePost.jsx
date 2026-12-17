@@ -16,7 +16,7 @@ import { useDispatch, useSelector } from "react-redux";
 import { createNewPost } from "./createPostSlice.js";
 
 const CreatePost = ({ currentUser, onSuccess }) => {
-  // ফর্ম স্টেটস (আপনার স্কিমা অনুযায়ী)
+  // Form states (according to your schema)
   const [content, setContent] = useState("");
   const [privacy, setPrivacy] = useState("friends"); // default: "friends"
   const [mediaFiles, setMediaFiles] = useState([]); // { file, previewUrl, type }
@@ -24,11 +24,14 @@ const CreatePost = ({ currentUser, onSuccess }) => {
 
   const dispatch = useDispatch();
   const { isSubmitting } = useSelector((state) => state.createPost);
+  const { user } = useSelector((state) => state.auth);
+  console.log(user);
+
   //console.log(isSubmitting);
 
   const fileInputRef = useRef(null);
 
-  // প্রাইভেসি অপশনগুলো (আপনার স্কিমার enum অনুযায়ী)
+  // Privacy options (according to the enum in your schema)
   const privacyOptions = [
     {
       value: "public",
@@ -53,7 +56,7 @@ const CreatePost = ({ currentUser, onSuccess }) => {
   const selectedPrivacy = privacyOptions.find((opt) => opt.value === privacy);
   const PrivacyIcon = selectedPrivacy?.icon || Users;
 
-  // ইমেজ এবং ভিডিও সিলেক্ট ও প্রিভিউ হ্যান্ডলার
+  // Image and Video Selection and Preview Handler
   const handleFileChange = (e) => {
     const files = Array.from(e.target.files);
     if (!files.length) return;
@@ -67,30 +70,30 @@ const CreatePost = ({ currentUser, onSuccess }) => {
         return {
           file,
           previewUrl: URL.createObjectURL(file),
-          type: isVideo ? "video" : "image", // আপনার স্কিমার enum অনুযায়ী
+          type: isVideo ? "video" : "image", // According to the enum in your schema
         };
       })
       .filter(Boolean);
 
     setMediaFiles((prev) => [...prev, ...newMedia]);
-    e.target.value = ""; // একই ফাইল আবার সিলেক্ট করার সুযোগ রাখার জন্য
+    e.target.value = ""; // To allow for the option of selecting the same file again
   };
 
-  // নির্দিষ্ট মিডিয়া রিমুভ করার ফাংশন
+  // Function to remove specific media
   const removeMedia = (indexToRemove) => {
     setMediaFiles((prev) => {
       const updated = prev.filter((_, index) => index !== indexToRemove);
-      // মেমোরি লিক রোধ করতে অবজেক্ট URL রিলিজ করা
+      // Releasing object URLs to prevent memory leaks
       URL.revokeObjectURL(prev[indexToRemove].previewUrl);
       return updated;
     });
   };
 
-  // ফর্ম সাবমিট হ্যান্ডলার (FormData তৈরি করে প্যারেন্ট বা Redux-এ পাঠাবে)
+  // Form submit handler (creates FormData and sends it to the parent or Redux)
   const handleSubmit = async (e) => {
     e.preventDefault();
     if (!content.trim() && mediaFiles.length === 0) {
-      toast.error("পোস্ট করার জন্য কিছু লিখুন অথবা ছবি/ভিডিও যুক্ত করুন!");
+      toast.error("Write something or add a photo/video to post!");
       return;
     }
 
@@ -99,7 +102,7 @@ const CreatePost = ({ currentUser, onSuccess }) => {
     formData.append("privacy", privacy);
     //console.log(formData);
 
-    // একাধিক ফাইল 'media' নামে অ্যাপেন্ড করা হচ্ছে (Multer array এর জন্য)
+    // Multiple files are being appended under the name 'media' (for a Multer array)
     mediaFiles.forEach((item) => {
       formData.append("media", item.file);
     });
@@ -111,13 +114,13 @@ const CreatePost = ({ currentUser, onSuccess }) => {
     try {
       await dispatch(createNewPost(formData)).unwrap();
 
-      toast.success("পোস্ট সফলভাবে শেয়ার হয়েছে!");
+      toast.success("Post shared successfully!");
 
-      // সফলভাবে সাবমিট হলে ফর্ম রিসেট
+      // Form resets upon successful submission
       setContent("");
       mediaFiles.forEach((item) => URL.revokeObjectURL(item.previewUrl));
       setMediaFiles([]);
-      // পপআপ মডালটি বন্ধ করার জন্য
+      // To close the pop-up modal
       if (onSuccess) onSuccess();
     } catch (error) {
       console.log(error);
@@ -125,7 +128,7 @@ const CreatePost = ({ currentUser, onSuccess }) => {
       toast.error(
         typeof error === "string"
           ? error
-          : error?.message || "পোস্ট তৈরি করতে সমস্যা হয়েছে!",
+          : error?.message || "There was an issue creating the post!",
       );
     }
   };
@@ -135,26 +138,26 @@ const CreatePost = ({ currentUser, onSuccess }) => {
 
   return (
     <div className="relative w-full max-w-2xl mx-auto sm:px-4 py-4 mt-4 bg-white rounded-2xl shadow-sm border border-gray-200/80 overflow-hidden transition-all">
-      {/* আপলোড চলাকালীন ফুল কার্ড স্পিনার ওভারলে (ডুপ্লিকেট ক্লিক আটকাবে) */}
+      {/* Full-card spinner overlay during upload (prevents duplicate clicks) */}
       {isSubmitting && (
         <div className="absolute inset-0 bg-white/80 backdrop-blur-[2px] z-50 flex flex-col items-center justify-center gap-3">
           <Loader2 className="w-10 h-10 text-blue-600 animate-spin" />
           <p className="text-sm font-semibold text-gray-800">
-            আপনার পোস্ট আপলোড হচ্ছে, অনুগ্রহ করে অপেক্ষা করুন...
+            Your post is being uploaded; please wait....
           </p>
         </div>
       )}
-      {/* হেডার: ইউজার ইনফো এবং প্রাইভেসি সিলেক্টর */}
+      {/* Header: User Info and Privacy Selector*/}
       <div className="p-4 flex items-center justify-between border-b border-gray-100">
         <div className="flex items-center gap-3">
           <img
-            src={currentUser?.avatar || "https://unsplash.com"}
-            alt={currentUser?.name || "User"}
+            src={user?.profilePic || "/default-avatar.png"}
+            alt={user?.name || "User"}
             className="w-11 h-11 rounded-full object-cover ring-2 ring-blue-50"
           />
           <div>
             <h3 className="font-semibold text-gray-900 text-sm sm:text-base leading-tight">
-              {currentUser?.name || "Your Name"}
+              {user?.name || "Your Name"}
             </h3>
 
             {/* প্রাইভেসি ড্রপডাউন বাটন */}
