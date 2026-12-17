@@ -26,7 +26,7 @@ const FriendList = () => {
   // console.log(searchResults);
   //console.log(friends);
 
-  // ✅ পেইজ লোড হলে অটোমেটিক ফ্রেন্ড লিস্ট ও পেন্ডিং রিকোয়েস্ট আনার জন্য:
+  // To automatically fetch the friend list and pending requests when the page loads
   useEffect(() => {
     dispatch(fetchFriendList("accepted"));
     dispatch(fetchFriendList("pending"));
@@ -55,7 +55,7 @@ const FriendList = () => {
     dispatch(clearSearchResults());
     dispatch(fetchFriendSuggestions({ page: 1, limit: 12 }));
   };
-  // ফিল্টারিং লজিক
+  // Filtering logic
   const isSearching = searchQuery.trim().length > 0;
   const getDisplayUsers = () => {
     if (isSearching) return searchResults;
@@ -68,7 +68,7 @@ const FriendList = () => {
   return (
     <div className=" min-h-screen rounded-2xl bg-gray-100 py-4 px-2 sm:px-6 lg:px-8">
       <div className="max-w-4xl mx-auto bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden">
-        {/* হেডার এবং সার্চ বার */}
+        {/* Header and search bar */}
         <div className="p-4 sm:p-6 border-b border-gray-200">
           <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
             <div className="shrink-0">
@@ -80,7 +80,7 @@ const FriendList = () => {
                 {friends?.length} Friends are connected.
               </p>
             </div>
-            {/* ✅ ১. SerchBox-এ প্রপস পাস করা হলো */}
+            {/*  1. Props were passed to the SearchBox */}
             <SerchBox
               searchQuery={searchQuery}
               setSearchQuery={setSearchQuery}
@@ -88,7 +88,7 @@ const FriendList = () => {
             />
           </div>
 
-          {/* নেভিগেশন ট্যাব (ডিজাইন হুবহু রাখা হয়েছে) */}
+          {/* Navigation tab */}
           <div className="flex items-center gap-2 mt-5 overflow-x-auto pb-1">
             <button
               onClick={() => handleLoadFriends()}
@@ -126,7 +126,6 @@ const FriendList = () => {
               }`}
             >
               Suggestions
-              {/* ✅ ২. suggestions?.length > 0 ঠিক করা হলো */}
               {suggestions?.length > 0 && (
                 <span className="bg-red-500 text-white text-xs px-2 py-0.5 rounded-full">
                   {suggestions?.length}
@@ -136,12 +135,12 @@ const FriendList = () => {
           </div>
         </div>
 
-        {/* ফ্রেন্ড লিস্ট গ্রিড */}
+        {/* Friend List Grid */}
         <div className="p-4 sm:p-6">
-          {/* ✅ ৩. loading ও displayUsers দিয়ে লিস্ট রেন্ডার করা হলো */}
+          {/* 3. The list was rendered using `loading` and `displayUsers`. */}
           {loading || searchLoading ? (
             <div className="text-center py-12">
-              <p className="text-gray-500 font-medium">লোড হচ্ছে...</p>
+              <p className="text-gray-500 font-medium">Loading...</p>
             </div>
           ) : displayUsers?.length === 0 ? (
             <div className="text-center py-12">

@@ -18,31 +18,24 @@ import Navbar from "../components/common/Navbar";
 const MainLayout = () => {
   const dispatch = useDispatch();
   const { isAuthenticated, user } = useSelector((state) => state.auth);
-  const { friends, pendingRequests } = useSelector((state) => state.friendship);
-  const { items, unreadCount } = useSelector((state) => state.notifications);
-  // console.log("📊 Redux Live State:", {
-  //   pendingCount: pendingRequests.length,
-  //   pendingRequests,
-  //   friendsCount: friends.length,
-  //   unreadNotifications: unreadCount,
-  // });
-  // console.log(items);
+  // const { friends, pendingRequests } = useSelector((state) => state.friendship);
+  // const { items, unreadCount } = useSelector((state) => state.notifications);
 
   useEffect(() => {
-    // ইউজার লগইন না থাকলে সকেট ডিসকানেক্ট করে নোটিফিকেশন ক্লিয়ার করবে
+    // If the user is not logged in, disconnect the socket and clear the notifications.
     if (!isAuthenticated || !user?._id) {
       socket.disconnect();
       dispatch(clearNotifications());
       dispatch(clearFriendshipState());
       return;
     }
-    // ১. পেজ লোড হওয়ার সাথে সাথে পুরনো নোটিফিকেশন ও আনরিড কাউন্ট আনা
+    // 1. Fetching old notifications and the unread count as soon as the page loads
     dispatch(fetchNotifications({ page: 1, limit: 20 }));
     dispatch(fetchFriendList("pending"));
     dispatch(fetchFriendList("accepted"));
-    // ২. সকেট কানেক্ট করা
+    // 2. Connecting the socket
     socket.connect();
-    // ৩. কানেক্ট হওয়ার সাথে সাথে বা রিকানেক্ট হলে সার্ভারের onlineUsers ম্যাপে রেজিস্টার করা
+    // 3. Registering in the server's `onlineUsers` map upon connecting or reconnecting.
     const handleConnect = () => {
       socket.emit("register_user", user._id);
     };
@@ -50,10 +43,10 @@ const MainLayout = () => {
       handleConnect();
     }
     socket.on("connect", handleConnect);
-    // ৪. সার্ভার থেকে আসা রিয়েল-টাইম নোটিফিকেশন রিসিভ করা
+    // 4. Receiving real-time notifications from the server
     const handleNewNotification = (newNotif) => {
       console.log("🔥 Live notification come:", newNotif);
-      // Redux স্টোরে যোগ করা (লিস্টের শুরুতে বসবে এবং unreadCount ১ বাড়বে)
+      // Adding to the Redux store (will be placed at the beginning of the list, and `unreadCount` will increase by 1)
       dispatch(addRealTimeNotification(newNotif));
       if (newNotif.type === "friend_request") {
         dispatch(addRealTimeFriendRequest(newNotif));
@@ -62,25 +55,25 @@ const MainLayout = () => {
         dispatch(fetchFriendList("accepted"));
       }
 
-      // ইউজারের নামসহ সুন্দর একটি টোস্ট নোটিফিকেশন দেখানো
-      const senderName = newNotif?.sender?.name || "কেউ একজন";
+      // Displaying the notification that includes the user's name
+      const senderName = newNotif?.sender?.name || "Someone";
       const messageMap = {
-        like: `${senderName} আপনার পোস্ট/কমেন্টে রিয়্যাক্ট দিয়েছেন`,
-        comment: `${senderName} আপনার পোস্টে কমেন্ট করেছেন`,
-        reply: `${senderName} আপনার কমেন্টে রিপ্লাই দিয়েছেন`,
-        friend_request: `${senderName} আপনাকে ফ্রেন্ড রিকোয়েস্ট পাঠিয়েছেন`,
-        friend_accept: `${senderName} আপনার ফ্রেন্ড রিকোয়েস্ট গ্রহণ করেছেন`,
-        new_post: `${senderName} একটি নতুন পোস্ট শেয়ার করেছেন`,
+        like: `${senderName} Reacted to your post/comment`,
+        comment: `${senderName} Commented on your post`,
+        reply: `${senderName} Replied to your comment`,
+        friend_request: `${senderName} Sent you a friend request`,
+        friend_accept: `${senderName} Accepted your friend request`,
+        new_post: `${senderName} Shared a new post`,
       };
 
-      toast(messageMap[newNotif.type] || "নতুন একটি নোটিফিকেশন এসেছে!", {
+      toast(messageMap[newNotif.type] || "A new notification has arrived!", {
         icon: "🔔",
       });
     };
 
     socket.on("new_notification", handleNewNotification);
 
-    // ৫. ক্লিনআপ ফাংশন
+    // 5. Cleanup function
     return () => {
       socket.off("connect", handleConnect);
       socket.off("new_notification", handleNewNotification);
@@ -90,9 +83,9 @@ const MainLayout = () => {
 
   return (
     <div className="min-h-screen bg-slate-950 text-white">
-      {/* গ্লোবাল মেনুবার */}
+      {/* Global Menu Bar */}
       <Navbar />
-      {/* রাউটারের অন্যান্য পেজগুলো এখানে রেন্ডার হবে */}
+      {/* Other pages of the router will be rendered here. */}
       <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
         <Outlet />
       </main>

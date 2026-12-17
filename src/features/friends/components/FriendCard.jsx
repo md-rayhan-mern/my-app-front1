@@ -18,15 +18,15 @@ import {
 
 const FriendCard = ({ item }) => {
   //console.log(item);
-
   const dispatch = useDispatch();
   const { sentRequests } = useSelector((state) => state.friendship);
   const [showMenu, setShowMenu] = useState(false);
   const menuRef = useRef(null);
-  // ✅ ১. ডেটা নরমালাইজেশন (friend অবজেক্ট বা সরাসরি user অবজেক্ট দুটোই সাপোর্ট করবে)
+  // 1. Data normalization (will support both 'friend' objects and direct 'user' objects)
   const userData = item?.friend ? item.friend : item;
+
   const targetUserId = userData?._id;
-  // ✅ ২. স্ট্যাটাস নির্ধারণ ('friend' | 'request' | 'suggestion')
+  // 2. Status determination ('friend' | 'request' | 'suggestion')
   let cardStatus = "suggestion";
   if (item?.friendshipStatus === "friends" || item?.status === "accepted") {
     cardStatus = "friend";
@@ -37,12 +37,12 @@ const FriendCard = ({ item }) => {
     cardStatus = "request";
   }
 
-  // ✅ ৩. রিকোয়েস্ট পাঠানো হয়েছে কি না চেক করা
+  // 3. Checking whether the request has been sent
   const isRequestSent =
     item?.friendshipStatus === "request_sent" ||
     sentRequests?.includes(targetUserId);
 
-  // মেনুর বাইরে ক্লিক করলে মেনু বন্ধ করার জন্য (আপনার আগের কোড)
+  // To close the menu when clicking outside of it
   useEffect(() => {
     const handleClickOutside = (event) => {
       if (menuRef.current && !menuRef.current.contains(event.target)) {
@@ -53,12 +53,12 @@ const FriendCard = ({ item }) => {
     return () => document.removeEventListener("mousedown", handleClickOutside);
   }, []);
 
-  // ✅ ৪. Redux অ্যাকশন হ্যান্ডলারগুলো
+  // 4. Redux Action Handlers
   const onAddFriend = () => {
     if (isRequestSent) {
-      dispatch(removeFriendship(targetUserId)); // রিকোয়েস্ট ক্যানসেল করবে
+      dispatch(removeFriendship(targetUserId)); // Will cancel the request
     } else {
-      dispatch(sendFriendRequest(targetUserId)); // নতুন রিকোয়েস্ট পাঠাবে
+      dispatch(sendFriendRequest(targetUserId)); // Will send a new request
     }
   };
 
@@ -71,7 +71,7 @@ const FriendCard = ({ item }) => {
   };
   return (
     <div className="flex items-center justify-between p-2.5 rounded-xl border border-gray-200 hover:shadow-md transition-shadow bg-white">
-      {/* বাম পাশ: প্রোফাইল ছবি ও নাম (আপনার ডিজাইন হুবহু রাখা হয়েছে) */}
+      {/* Left side: Profile picture and name */}
       <div className="flex items-center gap-2.5 min-w-0">
         <div className="relative flex-shrink-0">
           <img
@@ -93,11 +93,10 @@ const FriendCard = ({ item }) => {
             {userData?.name}
           </h3>
           <p className="text-xs text-gray-500 mt-0.5 truncate">
-            {userData?.address?.addressText ||
-              `${userData?.friendsCount || 0} friends`}
+            {`${userData?.friendsCount || 0} Mutual friends`}
           </p>
 
-          {/* মোবাইল ভিউ অ্যাকশন বাটন (আপনার ডিজাইন হুবহু রাখা হয়েছে) */}
+          {/* Mobile View Action Button */}
           <div className="flex items-center gap-1.5 mt-1.5 sm:hidden">
             {cardStatus === "request" && (
               <>
@@ -140,7 +139,7 @@ const FriendCard = ({ item }) => {
         </div>
       </div>
 
-      {/* ডেস্কটপ ভিউ অ্যাকশন বাটন (আপনার ডিজাইন ও থ্রি-ডট মেনু হুবহু রাখা হয়েছে) */}
+      {/* Desktop View Action Button */}
       <div className="flex items-center gap-1.5 flex-shrink-0 ml-2">
         {cardStatus === "friend" && (
           <>
