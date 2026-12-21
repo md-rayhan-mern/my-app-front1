@@ -87,6 +87,8 @@ const authSlice = createSlice({
       if (!action.payload) return;
       console.log(action?.payload.token);
       const { user, token } = action.payload;
+      console.log(user);
+
       if (user) {
         state.user = user;
       }

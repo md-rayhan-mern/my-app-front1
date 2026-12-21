@@ -166,8 +166,8 @@ const Navbar = () => {
     <>
       {/* ... All the code inside your navbar... */}
       <nav className="bg-slate-900/95 backdrop-blur-md text-white sticky top-0 z-50 border-b border-slate-800 shadow-lg">
-        <div className="max-w-[1200px] mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex items-center justify-between h-20">
+        <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8">
+          <div className="flex items-center justify-between h-16 md:h-20">
             {/* 1. Logo Section */}
             <Link
               to="/"
@@ -350,10 +350,14 @@ const Navbar = () => {
                     className="flex items-center space-x-2.5 bg-slate-800/90 hover:bg-slate-800 border border-slate-700 hover:border-cyan-500/50 px-3 py-1.5 rounded-xl transition-all duration-200 focus:outline-none"
                   >
                     {/* Profile picture (if no image is available, the first letter of the name will be displayed ) */}
-                    {user?.profilePic || user?.photoURL || user?.image ? (
+                    {user?.profilePic ? (
                       <img
-                        src={user?.profilePic || "./default-avatar.png"}
+                        src={user?.profilePic}
                         alt={user?.name}
+                        onError={(e) => {
+                          e.currentTarget.onerror = null;
+                          e.currentTarget.src = "/default-avatar.png";
+                        }}
                         className="h-8 w-8 rounded-full object-cover border border-cyan-400"
                       />
                     ) : (
@@ -375,30 +379,42 @@ const Navbar = () => {
                   </button>
                   {/* Dropdown menu */}
                   {isProfileOpen && (
-                    <div className="absolute right-0 mt-2.5 w-48 bg-slate-900 border border-slate-700/80 rounded-xl shadow-xl shadow-black/50 py-1.5 z-50">
+                    <div className="absolute right-0 mt-2.5 w-48 bg-slate-900 border border-slate-700/80 rounded-xl shadow-xl shadow-black/50 px-0.5 py-1.5 z-50">
                       {/* Profile Menu */}
-                      <Link
+                      <NavLink
                         to="/profile"
                         onClick={() => setIsProfileOpen(false)}
-                        className="flex items-center space-x-2.5 px-4 py-2.5 text-sm text-slate-300 hover:bg-slate-800 hover:text-cyan-400 transition-colors"
+                        className={({ isActive }) =>
+                          `flex items-center space-x-2.5 rounded-xl px-4 py-2.5 text-sm transition-colors ${
+                            isActive
+                              ? "bg-slate-800 text-cyan-400 font-medium"
+                              : "text-slate-300 hover:bg-slate-800 hover:text-cyan-400"
+                          }`
+                        }
                       >
                         <User className="h-4 w-4" />
                         <span>Profile</span>
-                      </Link>
+                      </NavLink>
                       {/* Profile Menu */}
-                      <Link
+                      <NavLink
                         to="/dashboard"
                         onClick={() => setIsProfileOpen(false)}
-                        className="flex items-center space-x-2.5 px-4 py-2.5 text-sm text-slate-300 hover:bg-slate-800 hover:text-cyan-400 transition-colors"
+                        className={({ isActive }) =>
+                          `flex items-center space-x-2.5 rounded-xl px-4 py-2.5 text-sm transition-colors ${
+                            isActive
+                              ? "bg-slate-800 text-cyan-400 font-medium"
+                              : "text-slate-300 hover:bg-slate-800 hover:text-cyan-400"
+                          }`
+                        }
                       >
                         <Gauge className="h-4 w-4" />
                         <span>Dashboard</span>
-                      </Link>
+                      </NavLink>
 
                       {/* Logout menu */}
                       <button
                         onClick={handleLogout}
-                        className="w-full flex items-center space-x-2.5 px-4 py-2.5 text-sm text-red-400 hover:bg-slate-800 hover:text-red-300 transition-colors text-left"
+                        className="w-full flex items-center space-x-2.5 px-4 py-2.5 text-sm text-red-400 hover:bg-slate-800 hover:rounded-xl hover:text-red-300 transition-colors text-left"
                       >
                         <LogOut className="h-4 w-4" />
                         <span>Logout</span>

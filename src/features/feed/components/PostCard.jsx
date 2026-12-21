@@ -24,7 +24,7 @@ const PostCard = ({ post, innerRef }) => {
   return (
     <article
       ref={innerRef}
-      className="bg-white/80 backdrop-blur-md rounded-xl shadow-sm border border-gray-200 overflow-hidden"
+      className="bg-white/80 backdrop-blur-md rounded-none md:rounded-xl shadow-sm border border-gray-200 overflow-hidden"
     >
       {/* ১. পোস্টের হেডার (ইউজারের নাম, প্রোফাইল পিকচার ও সময়) */}
       <div className="flex items-center gap-3 p-3 sm:p-4">

@@ -43,7 +43,7 @@ const Friends = () => {
     dispatch(removeFriendship(targetId));
   };
   return (
-    <div className="w-full  max-w-2xl mx-auto px-2 sm:px-4 py-4 bg-transparent min-h-screen">
+    <div className="w-full  max-w-2xl mx-auto px-0 py-4 bg-transparent min-h-screen">
       <FriendList />
     </div>
   );

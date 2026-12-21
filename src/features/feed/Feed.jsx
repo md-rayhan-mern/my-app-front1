@@ -32,6 +32,7 @@ const Feed = () => {
   const lastPostElementRef = useCallback(
     (node) => {
       if (loading) return; // ইতিমধ্যে লোড হতে থাকলে নতুন রিকোয়েস্ট পাঠাবে না
+
       if (observer.current) observer.current.disconnect();
 
       observer.current = new IntersectionObserver((entries) => {
@@ -57,7 +58,7 @@ const Feed = () => {
   };
   return (
     <>
-      <div className="w-full max-w-2xl mx-auto px-2 sm:px-4 py-4 bg-transparent min-h-screen">
+      <div className="w-full max-w-2xl mx-auto px-0 py-4 bg-transparent min-h-screen">
         {/* নিউজফিড হেডার (ক্রিয়েট পোস্ট ও রিফ্রেশ বাটন) */}
         <FeedHeader
           loading={loading}

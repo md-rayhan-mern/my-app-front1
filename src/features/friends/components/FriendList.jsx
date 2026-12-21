@@ -66,7 +66,7 @@ const FriendList = () => {
 
   const displayUsers = getDisplayUsers();
   return (
-    <div className=" min-h-screen rounded-2xl bg-gray-100 py-4 px-2 sm:px-6 lg:px-8">
+    <div className="rounded-none md:rounded-2xl bg-gray-100 py-4 px-0 md:px-6 lg:px-8">
       <div className="max-w-4xl mx-auto bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden">
         {/* Header and search bar */}
         <div className="p-4 sm:p-6 border-b border-gray-200">

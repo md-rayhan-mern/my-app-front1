@@ -1,6 +1,5 @@
 import React, { useEffect } from "react";
 import { X } from "lucide-react";
-import CreatePost from "../../createPost/CreatePost.jsx";
 
 const PopupModal = ({ isOpen, onClose, title, children }) => {
   // ১. একটিই useEffect থাকবে এবং তা সবসময় return-এর আগে বসবে
@@ -26,7 +25,7 @@ const PopupModal = ({ isOpen, onClose, title, children }) => {
   return (
     <div
       /* ৩. সঠিকভাবে স্পেস দিয়ে pt-16 sm:pt-20 এবং items-start বসানো হয়েছে */
-      className="fixed w-full h-full inset-0 z-50 flex items-start justify-center bg-black/60 backdrop-blur-xs pt-16 sm:pt-20 px-3 sm:px-4 overflow-auto"
+      className="fixed inset-0 z-[60] flex items-start justify-center bg-black/60 backdrop-blur-xs pt-12 sm:pt-20 pb-12 px-3 sm:px-4 overflow-auto"
       onClick={onClose}
     >
       {/* পপআপ বক্স */}

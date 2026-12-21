@@ -86,7 +86,7 @@ const MainLayout = () => {
       {/* Global Menu Bar */}
       <Navbar />
       {/* Other pages of the router will be rendered here. */}
-      <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+      <main className="max-w-7xl mx-auto px-0 md:px-4 py-4">
         <Outlet />
       </main>
     </div>
