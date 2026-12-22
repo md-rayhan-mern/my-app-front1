@@ -1,16 +1,33 @@
 import { createSlice, createAsyncThunk } from "@reduxjs/toolkit";
 import Api from "../../config/axios/ApiRequest.jsx";
 
+// [UPDATED] সব লিস্টে ইউজারের ফ্রেন্ডশিপ স্ট্যাটাস সিঙ্ক করার হেল্পার
+const syncUserStatusInLists = (state, targetUserId, newStatus) => {
+  const lists = ["suggestions", "availableUsers", "searchResults"];
+  lists.forEach((listName) => {
+    const user = state[listName].find((item) => item._id === targetUserId);
+    if (user) {
+      user.friendshipStatus = newStatus; // আপনার ব্যাকএন্ডের ফিল্ড অনুযায়ী (যেমন: 'pending_sent', 'accepted', 'none')
+    }
+  });
+};
 // ১. ফ্রেন্ড লিস্ট অথবা পেন্ডিং রিকোয়েস্ট লিস্ট আনা (?status=accepted বা ?status=pending)
 export const fetchFriendList = createAsyncThunk(
   "friendship/fetchList",
-  async (status = "accepted", { rejectWithValue }) => {
+  async (arg = {}, { rejectWithValue }) => {
     try {
+      const status = typeof arg === "string" ? arg : arg.status || "accepted";
+      const page = typeof arg === "object" && arg.page ? arg.page : 1;
+      const limit = typeof arg === "object" && arg.limit ? arg.limit : 15;
       const fetchFriendListUrl = import.meta.env.VITE_FRIENDS;
-      const response = await Api.get(`${fetchFriendListUrl}?status=${status}`);
+      const response = await Api.get(fetchFriendListUrl, {
+        params: { status, page, limit },
+      });
       return {
         status,
+        page,
         data: response?.data || [],
+        meta: response?.meta || { total: 0, page: 1, hasMore: false },
       };
     } catch (error) {
       return rejectWithValue(
@@ -149,6 +166,8 @@ export const searchUsersThunk = createAsyncThunk(
 
 const initialState = {
   friends: [],
+  friendsMeta: { total: 0, page: 1, hasMore: false },
+  pendingMeta: { total: 0, page: 1, hasMore: false },
   pendingRequests: [],
   sentRequests: [],
   availableUsers: [],
@@ -157,10 +176,11 @@ const initialState = {
   suggestionsMeta: { total: 0, page: 1, hasMore: false },
   loading: false,
   moreLoading: false,
-  actionLoading: false,
   searchResults: [],
   searchMeta: { total: 0, page: 1, hasMore: false },
   searchLoading: false,
+  searchMoreLoading: false,
+  actionLoadingId: null,
   error: null,
 };
 
@@ -182,59 +202,61 @@ const friendsSlice = createSlice({
           createdAt: notif.createdAt,
           friend: notif.sender,
         });
+        // রিয়েল-টাইম রিকোয়েস্ট এলে অন্য লিস্টগুলোতেও স্ট্যাটাস সিঙ্ক হবে
+        syncUserStatusInLists(state, notif.sender._id, "pending_received");
       }
     },
-    clearFriendshipState: (state) => {
-      state.friends = [];
-      state.pendingRequests = [];
-      state.sentRequests = [];
-      state.availableUsers = [];
-      state.suggestions = [];
-      state.searchResults = [];
-    },
+    // আংশিক রিসেটের বদলে পুরো স্টেট ক্লিন রিসেট
+    clearFriendshipState: () => initialState,
     clearSearchResults: (state) => {
       state.searchResults = [];
       state.searchMeta = { total: 0, page: 1, hasMore: false };
       state.searchLoading = false;
+      state.searchMoreLoading = false;
     },
   },
   extraReducers: (builder) => {
     builder
-      // fetchFriendList
-      .addCase(fetchFriendList.pending, (state) => {
-        state.loading = true;
+      // --- fetchFriendList ---
+      .addCase(fetchFriendList.pending, (state, action) => {
+        const page =
+          typeof action.meta.arg === "object" ? action.meta.arg?.page : 1;
+        if (page > 1) {
+          state.moreLoading = true;
+        } else {
+          state.loading = true;
+        }
         state.error = null;
       })
       .addCase(fetchFriendList.fulfilled, (state, action) => {
         state.loading = false;
-        if (action.payload.status === "pending") {
-          state.pendingRequests = action.payload.data;
+        state.moreLoading = false;
+        const { status, page, data, meta } = action.payload;
+        if (status === "pending") {
+          state.pendingRequests =
+            page === 1 ? data : [...state.pendingRequests, ...data];
+          state.pendingMeta = meta;
         } else {
-          state.friends = action.payload.data;
+          state.friends = page === 1 ? data : [...state.friends, ...data];
+          state.friendsMeta = meta;
         }
       })
       .addCase(fetchFriendList.rejected, (state, action) => {
         state.loading = false;
+        state.moreLoading = false;
         state.error = action.payload;
       })
 
-      // sendFriendRequest
-      .addCase(sendFriendRequest.pending, (state) => {
-        state.actionLoading = true;
-      })
+      // --- sendFriendRequest ---
       .addCase(sendFriendRequest.fulfilled, (state, action) => {
-        state.actionLoading = false;
         const { recipientId } = action.payload;
         if (!state.sentRequests.includes(recipientId)) {
           state.sentRequests.push(recipientId);
         }
+        // সাজেশন ও সার্চ লিস্টে স্ট্যাটাস আপডেট
+        syncUserStatusInLists(state, recipientId, "pending_sent");
       })
-      .addCase(sendFriendRequest.rejected, (state, action) => {
-        state.actionLoading = false;
-        state.error = action.payload;
-      })
-
-      // acceptFriendRequest
+      // --- acceptFriendRequest ---
       .addCase(acceptFriendRequest.fulfilled, (state, action) => {
         const { requesterId } = action.payload;
         const acceptedItem = state.pendingRequests.find(
@@ -246,9 +268,11 @@ const friendsSlice = createSlice({
         if (acceptedItem) {
           state.friends.unshift({ ...acceptedItem, status: "accepted" });
         }
+        // সাজেশন ও সার্চ লিস্টে স্ট্যাটাস আপডেট
+        syncUserStatusInLists(state, requesterId, "accepted");
       })
 
-      // removeFriendship
+      // --- removeFriendship ---
       .addCase(removeFriendship.fulfilled, (state, action) => {
         const targetId = action.payload;
         state.pendingRequests = state.pendingRequests.filter(
@@ -258,15 +282,18 @@ const friendsSlice = createSlice({
           (item) => item.friend?._id !== targetId,
         );
         state.sentRequests = state.sentRequests.filter((id) => id !== targetId);
+        // সাজেশন ও সার্চ লিস্টে স্ট্যাটাস আপডেট
+        syncUserStatusInLists(state, targetId, "none");
       })
 
-      // fetchAvailableUsers
+      // --- fetchAvailableUsers ---
       .addCase(fetchAvailableUsers.pending, (state, action) => {
         if (action.meta.arg?.page > 1) {
           state.moreLoading = true;
         } else {
           state.loading = true;
         }
+        state.error = null;
       })
       .addCase(fetchAvailableUsers.fulfilled, (state, action) => {
         state.loading = false;
@@ -282,13 +309,14 @@ const friendsSlice = createSlice({
         state.error = action.payload;
       })
 
-      // fetchFriendSuggestions
+      // --- fetchFriendSuggestions ---
       .addCase(fetchFriendSuggestions.pending, (state, action) => {
         if (action.meta.arg?.page > 1) {
           state.moreLoading = true;
         } else {
           state.loading = true;
         }
+        state.error = null;
       })
       .addCase(fetchFriendSuggestions.fulfilled, (state, action) => {
         state.loading = false;
@@ -303,13 +331,18 @@ const friendsSlice = createSlice({
         state.moreLoading = false;
         state.error = action.payload;
       })
-      // searchUsersThunk
-      .addCase(searchUsersThunk.pending, (state) => {
-        state.searchLoading = true;
+      // --- searchUsersThunk ---
+      .addCase(searchUsersThunk.pending, (state, action) => {
+        if (action.meta.arg?.page > 1) {
+          state.searchMoreLoading = true;
+        } else {
+          state.searchLoading = true;
+        }
         state.error = null;
       })
       .addCase(searchUsersThunk.fulfilled, (state, action) => {
         state.searchLoading = false;
+        state.searchMoreLoading = false;
         const { page, users, meta } = action.payload;
         state.searchResults =
           page === 1 ? users : [...state.searchResults, ...users];
@@ -317,8 +350,45 @@ const friendsSlice = createSlice({
       })
       .addCase(searchUsersThunk.rejected, (state, action) => {
         state.searchLoading = false;
+        state.searchMoreLoading = false;
         state.error = action.payload;
-      });
+      })
+      // [UPDATED] কমন অ্যাকশনগুলোর (Send, Accept, Remove) লোডিং ও এরর হ্যান্ডলিং এক জায়গায়
+      .addMatcher(
+        (action) =>
+          [
+            sendFriendRequest.pending.type,
+            acceptFriendRequest.pending.type,
+            removeFriendship.pending.type,
+          ].includes(action.type),
+        (state, action) => {
+          state.actionLoadingId = action.meta.arg; // যে ইউজারের ID-তে ক্লিক হয়েছে তা সেভ থাকবে
+          state.error = null;
+        },
+      )
+      .addMatcher(
+        (action) =>
+          [
+            sendFriendRequest.fulfilled.type,
+            acceptFriendRequest.fulfilled.type,
+            removeFriendship.fulfilled.type,
+          ].includes(action.type),
+        (state) => {
+          state.actionLoadingId = null;
+        },
+      )
+      .addMatcher(
+        (action) =>
+          [
+            sendFriendRequest.rejected.type,
+            acceptFriendRequest.rejected.type,
+            removeFriendship.rejected.type,
+          ].includes(action.type),
+        (state, action) => {
+          state.actionLoadingId = null;
+          state.error = action.payload;
+        },
+      );
   },
 });
 

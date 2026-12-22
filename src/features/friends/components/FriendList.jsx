@@ -21,10 +21,6 @@ const FriendList = () => {
     searchLoading,
     loading,
   } = useSelector((state) => state.friendship);
-  // console.log(friends);
-  // console.log(pendingRequests);
-  // console.log(searchResults);
-  //console.log(friends);
 
   // To automatically fetch the friend list and pending requests when the page loads
   useEffect(() => {
