@@ -9,6 +9,10 @@ import {
   searchUsersThunk,
   clearSearchResults,
 } from "../friendsSlice.js";
+import {
+  FRIENDSHIP_STATUS,
+  SEARCH_FILTERS,
+} from "../../../constants/socialConstants.js";
 const LIMIT = 12;
 const FriendList = () => {
   const dispatch = useDispatch();
@@ -34,8 +38,20 @@ const FriendList = () => {
 
   // To automatically fetch the friend list and pending requests when the page loads
   useEffect(() => {
-    dispatch(fetchFriendList({ status: "accepted", page: 1, limit: LIMIT }));
-    dispatch(fetchFriendList({ status: "pending", page: 1, limit: LIMIT }));
+    dispatch(
+      fetchFriendList({
+        status: FRIENDSHIP_STATUS.ACCEPTED,
+        page: 1,
+        limit: LIMIT,
+      }),
+    );
+    dispatch(
+      fetchFriendList({
+        status: FRIENDSHIP_STATUS.PENDING,
+        page: 1,
+        limit: LIMIT,
+      }),
+    );
   }, [dispatch]);
 
   // const requestsCount = friends.filter((u) => u.status === "request").length;
@@ -45,14 +61,26 @@ const FriendList = () => {
     setActiveTab("all");
     setSearchQuery("");
     dispatch(clearSearchResults());
-    dispatch(fetchFriendList({ status: "accepted", page: 1, limit: LIMIT }));
+    dispatch(
+      fetchFriendList({
+        status: FRIENDSHIP_STATUS.ACCEPTED,
+        page: 1,
+        limit: LIMIT,
+      }),
+    );
   };
 
   const handleLoadPendingRequests = () => {
     setActiveTab("requests");
     setSearchQuery("");
     dispatch(clearSearchResults());
-    dispatch(fetchFriendList({ status: "pending", page: 1, limit: LIMIT }));
+    dispatch(
+      fetchFriendList({
+        status: FRIENDSHIP_STATUS.PENDING,
+        page: 1,
+        limit: LIMIT,
+      }),
+    );
   };
 
   const handleSuggestions = () => {
@@ -106,10 +134,10 @@ const FriendList = () => {
     if (isSearching) {
       const filter =
         activeTab === "all"
-          ? "friends"
+          ? SEARCH_FILTERS.FRIENDS
           : activeTab === "suggestions"
-            ? "non_friends"
-            : "all";
+            ? SEARCH_FILTERS.NON_FRIENDS
+            : SEARCH_FILTERS.ALL;
       dispatch(
         searchUsersThunk({
           query: searchQuery.trim(),
@@ -120,13 +148,21 @@ const FriendList = () => {
       );
     } else if (activeTab === "requests") {
       dispatch(
-        fetchFriendList({ status: "pending", page: nextPage, limit: LIMIT }),
+        fetchFriendList({
+          status: FRIENDSHIP_STATUS.PENDING,
+          page: nextPage,
+          limit: LIMIT,
+        }),
       );
     } else if (activeTab === "suggestions") {
       dispatch(fetchFriendSuggestions({ page: nextPage, limit: LIMIT }));
     } else {
       dispatch(
-        fetchFriendList({ status: "accepted", page: nextPage, limit: LIMIT }),
+        fetchFriendList({
+          status: FRIENDSHIP_STATUS.ACCEPTED,
+          page: nextPage,
+          limit: LIMIT,
+        }),
       );
     }
   };

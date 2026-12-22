@@ -3,6 +3,7 @@ import { Search, X, Loader2 } from "lucide-react";
 import { useDispatch, useSelector } from "react-redux";
 import { useDebounce } from "../../../hooks/useDebounce.js";
 import { searchUsersThunk, clearSearchResults } from "../friendsSlice.js";
+import { SEARCH_FILTERS } from "../../../constants/socialConstants.js";
 
 const SerchBox = ({ searchQuery, setSearchQuery, activeTab }) => {
   const dispatch = useDispatch();
@@ -11,9 +12,9 @@ const SerchBox = ({ searchQuery, setSearchQuery, activeTab }) => {
 
   // ট্যাব অনুযায়ী ফিল্টার নির্ধারণ
   const getSearchFilter = () => {
-    if (activeTab === "all") return "friends";
-    if (activeTab === "suggestions") return "non_friends";
-    return "all";
+    if (activeTab === "all") return SEARCH_FILTERS.FRIENDS;
+    if (activeTab === "suggestions") return SEARCH_FILTERS.NON_FRIENDS;
+    return SEARCH_FILTERS.ALL;
   };
 
   useEffect(() => {

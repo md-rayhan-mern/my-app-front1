@@ -1,5 +1,9 @@
 import { createSlice, createAsyncThunk } from "@reduxjs/toolkit";
 import Api from "../../config/axios/ApiRequest.jsx";
+import {
+  FRIENDSHIP_STATUS,
+  SEARCH_FILTERS,
+} from "../../constants/socialConstants.js";
 
 // [UPDATED] সব লিস্টে ইউজারের ফ্রেন্ডশিপ স্ট্যাটাস সিঙ্ক করার হেল্পার
 const syncUserStatusInLists = (state, targetUserId, newStatus) => {
@@ -16,7 +20,10 @@ export const fetchFriendList = createAsyncThunk(
   "friendship/fetchList",
   async (arg = {}, { rejectWithValue }) => {
     try {
-      const status = typeof arg === "string" ? arg : arg.status || "accepted";
+      const status =
+        typeof arg === "string"
+          ? arg
+          : arg.status || FRIENDSHIP_STATUS.ACCEPTED;
       const page = typeof arg === "object" && arg.page ? arg.page : 1;
       const limit = typeof arg === "object" && arg.limit ? arg.limit : 15;
       const fetchFriendListUrl = import.meta.env.VITE_FRIENDS;
@@ -142,7 +149,7 @@ export const fetchFriendSuggestions = createAsyncThunk(
 export const searchUsersThunk = createAsyncThunk(
   "friendship/searchUsers",
   async (
-    { query, filter = "all", page = 1, limit = 12 },
+    { query, filter = SEARCH_FILTERS.ALL, page = 1, limit = 12 },
     { rejectWithValue },
   ) => {
     try {
@@ -198,12 +205,16 @@ const friendsSlice = createSlice({
       if (!exists) {
         state.pendingRequests.unshift({
           _id: notif._id,
-          status: "pending",
+          status: FRIENDSHIP_STATUS.PENDING,
           createdAt: notif.createdAt,
           friend: notif.sender,
         });
         // রিয়েল-টাইম রিকোয়েস্ট এলে অন্য লিস্টগুলোতেও স্ট্যাটাস সিঙ্ক হবে
-        syncUserStatusInLists(state, notif.sender._id, "pending_received");
+        syncUserStatusInLists(
+          state,
+          notif.sender._id,
+          FRIENDSHIP_STATUS.REQUEST_RECEIVED,
+        );
       }
     },
     // আংশিক রিসেটের বদলে পুরো স্টেট ক্লিন রিসেট
@@ -232,7 +243,7 @@ const friendsSlice = createSlice({
         state.loading = false;
         state.moreLoading = false;
         const { status, page, data, meta } = action.payload;
-        if (status === "pending") {
+        if (status === FRIENDSHIP_STATUS.PENDING) {
           state.pendingRequests =
             page === 1 ? data : [...state.pendingRequests, ...data];
           state.pendingMeta = meta;
@@ -254,7 +265,11 @@ const friendsSlice = createSlice({
           state.sentRequests.push(recipientId);
         }
         // সাজেশন ও সার্চ লিস্টে স্ট্যাটাস আপডেট
-        syncUserStatusInLists(state, recipientId, "pending_sent");
+        syncUserStatusInLists(
+          state,
+          recipientId,
+          FRIENDSHIP_STATUS.REQUEST_SENT,
+        );
       })
       // --- acceptFriendRequest ---
       .addCase(acceptFriendRequest.fulfilled, (state, action) => {
@@ -266,10 +281,13 @@ const friendsSlice = createSlice({
           (req) => req.friend?._id !== requesterId,
         );
         if (acceptedItem) {
-          state.friends.unshift({ ...acceptedItem, status: "accepted" });
+          state.friends.unshift({
+            ...acceptedItem,
+            status: FRIENDSHIP_STATUS.ACCEPTED,
+          });
         }
         // সাজেশন ও সার্চ লিস্টে স্ট্যাটাস আপডেট
-        syncUserStatusInLists(state, requesterId, "accepted");
+        syncUserStatusInLists(state, requesterId, FRIENDSHIP_STATUS.FRIENDS);
       })
 
       // --- removeFriendship ---
@@ -283,7 +301,7 @@ const friendsSlice = createSlice({
         );
         state.sentRequests = state.sentRequests.filter((id) => id !== targetId);
         // সাজেশন ও সার্চ লিস্টে স্ট্যাটাস আপডেট
-        syncUserStatusInLists(state, targetId, "none");
+        syncUserStatusInLists(state, targetId, FRIENDSHIP_STATUS.NONE);
       })
 
       // --- fetchAvailableUsers ---

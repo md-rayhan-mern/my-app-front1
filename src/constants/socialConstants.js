@@ -61,3 +61,8 @@ export const SOCKET_EVENTS = Object.freeze({
   REGISTER_USER: "register_user",
   NEW_NOTIFICATION: "new_notification",
 });
+export const SEARCH_FILTERS = Object.freeze({
+  ALL: "all",
+  FRIENDS: "friends",
+  NON_FRIENDS: "non_friends",
+});

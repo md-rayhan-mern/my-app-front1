@@ -1,5 +1,6 @@
 import { createSlice, createAsyncThunk } from "@reduxjs/toolkit";
 import Api from "../../config/axios/ApiRequest.jsx";
+import { NOTIFICATION_TYPES } from "../../constants/socialConstants.js";
 
 // ১. পেজ লোড হলে ব্যাকএন্ড থেকে পুরনো নোটিফিকেশন ও আনরিড কাউন্ট আনা
 export const fetchNotifications = createAsyncThunk(

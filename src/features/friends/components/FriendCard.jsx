@@ -16,6 +16,7 @@ import {
   acceptFriendRequest,
   removeFriendship,
 } from "../friendsSlice";
+import { FRIENDSHIP_STATUS } from "../../../constants/socialConstants.js";
 
 const FriendCard = ({ item, isNearBottom = false }) => {
   const dispatch = useDispatch();
@@ -34,24 +35,21 @@ const FriendCard = ({ item, isNearBottom = false }) => {
   // 2. Status determination ('friend' | 'request' | 'suggestion')
   let cardStatus = "suggestion";
   if (
-    item?.friendshipStatus === "friends" ||
-    item?.friendshipStatus === "accepted" ||
-    item?.status === "accepted"
+    item?.friendshipStatus === FRIENDSHIP_STATUS.FRIENDS || // সার্চ বা সাজেশন লিস্ট থেকে এলে
+    item?.status === FRIENDSHIP_STATUS.ACCEPTED // ফ্রেন্ড লিস্ট (All Friends) থেকে এলে
   ) {
     cardStatus = "friend";
   } else if (
-    item?.friendshipStatus === "request_received" ||
-    item?.friendshipStatus === "pending_received" ||
-    item?.status === "pending"
+    item?.friendshipStatus === FRIENDSHIP_STATUS.REQUEST_RECEIVED || // সার্চ বা সাজেশন লিস্ট থেকে এলে
+    item?.status === FRIENDSHIP_STATUS.PENDING // পেন্ডিং রিকোয়েস্ট (Friend Request) ট্যাব থেকে এলে
   ) {
     cardStatus = "request";
   }
 
   // 3. Checking whether the request has been sent
   const isRequestSent =
-    item?.friendshipStatus === "request_sent" ||
-    item?.friendshipStatus === "pending_sent" ||
-    sentRequests?.includes(targetUserId);
+    item?.friendshipStatus === FRIENDSHIP_STATUS.REQUEST_SENT || // রিকোয়েস্ট পাঠানো থাকলে
+    sentRequests?.includes(targetUserId); // এই সেশনে মাত্র রিকোয়েস্ট পাঠালে
   // To close the menu when clicking outside of it
   useEffect(() => {
     const handleClickOutside = (event) => {
