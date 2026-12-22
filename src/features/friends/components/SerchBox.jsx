@@ -43,11 +43,11 @@ const SerchBox = ({ searchQuery, setSearchQuery, activeTab }) => {
       <input
         type="text"
         placeholder={
-          activeTab === "all" ? "আপনার বন্ধু খুঁজুন..." : "নতুন বন্ধু খুঁজুন..."
+          activeTab === "all" ? "Find your friend..." : "Find new friends..."
         }
         value={searchQuery}
         onChange={(e) => setSearchQuery(e.target.value)}
-        className="w-full pl-10 pr-9 py-2 bg-gray-600 focus:bg-blue-500 border border-transparent focus:border-blue-500 rounded-full text-sm outline-none transition-all"
+        className="w-full pl-10 pr-9 py-2 bg-gray-100 focus:bg-white text-gray-900 placeholder-gray-500 border border-transparent focus:border-blue-500 rounded-full text-sm outline-none transition-all"
       />
 
       {/* ডানপাশে লোডিং স্পিনার অথবা ক্লিয়ার (X) বাটন */}

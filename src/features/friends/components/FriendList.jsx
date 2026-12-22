@@ -1,13 +1,15 @@
 import React, { useState, useEffect } from "react";
-import { Users } from "lucide-react";
+import { Users, Loader2 } from "lucide-react";
 import { useSelector, useDispatch } from "react-redux";
 import FriendCard from "./FriendCard.jsx";
 import SerchBox from "./SerchBox.jsx";
 import {
   fetchFriendList,
   fetchFriendSuggestions,
+  searchUsersThunk,
   clearSearchResults,
 } from "../friendsSlice.js";
+const LIMIT = 12;
 const FriendList = () => {
   const dispatch = useDispatch();
   const [activeTab, setActiveTab] = useState("all");
@@ -15,17 +17,25 @@ const FriendList = () => {
 
   const {
     friends,
+    friendsMeta,
     pendingRequests,
+    pendingMeta,
     suggestions,
+    suggestionsMeta,
     searchResults,
+    searchMeta,
     searchLoading,
+    searchMoreLoading,
     loading,
+    moreLoading,
   } = useSelector((state) => state.friendship);
+  //console.log(friends);
+  // console.log(friendsMeta?.total);
 
   // To automatically fetch the friend list and pending requests when the page loads
   useEffect(() => {
-    dispatch(fetchFriendList("accepted"));
-    dispatch(fetchFriendList("pending"));
+    dispatch(fetchFriendList({ status: "accepted", page: 1, limit: LIMIT }));
+    dispatch(fetchFriendList({ status: "pending", page: 1, limit: LIMIT }));
   }, [dispatch]);
 
   // const requestsCount = friends.filter((u) => u.status === "request").length;
@@ -35,35 +45,95 @@ const FriendList = () => {
     setActiveTab("all");
     setSearchQuery("");
     dispatch(clearSearchResults());
-    dispatch(fetchFriendList("accepted"));
+    dispatch(fetchFriendList({ status: "accepted", page: 1, limit: LIMIT }));
   };
 
   const handleLoadPendingRequests = () => {
     setActiveTab("requests");
     setSearchQuery("");
     dispatch(clearSearchResults());
-    dispatch(fetchFriendList("pending"));
+    dispatch(fetchFriendList({ status: "pending", page: 1, limit: LIMIT }));
   };
 
   const handleSuggestions = () => {
     setActiveTab("suggestions");
     setSearchQuery("");
     dispatch(clearSearchResults());
-    dispatch(fetchFriendSuggestions({ page: 1, limit: 12 }));
+    dispatch(fetchFriendSuggestions({ page: 1, limit: LIMIT }));
   };
   // Filtering logic
   const isSearching = searchQuery.trim().length > 0;
   const getDisplayUsers = () => {
-    if (isSearching) return searchResults;
-    if (activeTab === "requests") return pendingRequests;
-    if (activeTab === "suggestions") return suggestions;
-    return friends;
+    if (isSearching) {
+      return {
+        users: searchResults,
+        meta: searchMeta,
+        isMoreLoading: searchMoreLoading,
+      };
+    }
+    if (activeTab === "requests") {
+      return {
+        users: pendingRequests,
+        meta: pendingMeta,
+        isMoreLoading: moreLoading,
+      };
+    }
+    if (activeTab === "suggestions") {
+      return {
+        users: suggestions,
+        meta: suggestionsMeta,
+        isMoreLoading: moreLoading,
+      };
+    }
+    return {
+      users: friends,
+      meta: friendsMeta,
+      isMoreLoading: moreLoading,
+    };
   };
 
-  const displayUsers = getDisplayUsers();
+  const {
+    users: displayUsers,
+    meta: currentMeta,
+    isMoreLoading,
+  } = getDisplayUsers();
+
+  // সব ট্যাবের জন্য একক "Show More" হ্যান্ডলার
+  const handleShowMore = () => {
+    if (!currentMeta?.hasMore || isMoreLoading) return;
+    const nextPage = (currentMeta.page || 1) + 1;
+
+    if (isSearching) {
+      const filter =
+        activeTab === "all"
+          ? "friends"
+          : activeTab === "suggestions"
+            ? "non_friends"
+            : "all";
+      dispatch(
+        searchUsersThunk({
+          query: searchQuery.trim(),
+          filter,
+          page: nextPage,
+          limit: LIMIT,
+        }),
+      );
+    } else if (activeTab === "requests") {
+      dispatch(
+        fetchFriendList({ status: "pending", page: nextPage, limit: LIMIT }),
+      );
+    } else if (activeTab === "suggestions") {
+      dispatch(fetchFriendSuggestions({ page: nextPage, limit: LIMIT }));
+    } else {
+      dispatch(
+        fetchFriendList({ status: "accepted", page: nextPage, limit: LIMIT }),
+      );
+    }
+  };
+
   return (
     <div className="rounded-none md:rounded-2xl bg-gray-100 py-4 px-0 md:px-6 lg:px-8">
-      <div className="max-w-4xl mx-auto bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden">
+      <div className="max-w-4xl mx-auto bg-white rounded-xl shadow-sm border border-gray-200 ">
         {/* Header and search bar */}
         <div className="p-4 sm:p-6 border-b border-gray-200">
           <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
@@ -73,7 +143,7 @@ const FriendList = () => {
                 Friends
               </h1>
               <p className="text-sm text-gray-500 mt-0.5 whitespace-nowrap">
-                {friends?.length} Friends are connected.
+                {friendsMeta?.total ?? friends?.length} Friends are connected.
               </p>
             </div>
             {/*  1. Props were passed to the SearchBox */}
@@ -94,7 +164,7 @@ const FriendList = () => {
                   : "bg-gray-100 text-gray-700 hover:bg-gray-200"
               }`}
             >
-              All friends ({friends?.length})
+              All friends ({friendsMeta?.total ?? friends?.length})
             </button>
 
             <button
@@ -106,9 +176,9 @@ const FriendList = () => {
               }`}
             >
               Friend Request
-              {pendingRequests?.length > 0 && (
+              {(pendingMeta?.total || pendingRequests?.length) > 0 && (
                 <span className="bg-red-500 text-white text-xs px-2 py-0.5 rounded-full">
-                  {pendingRequests?.length}
+                  {pendingMeta?.total ?? pendingRequests?.length}
                 </span>
               )}
             </button>
@@ -122,9 +192,9 @@ const FriendList = () => {
               }`}
             >
               Suggestions
-              {suggestions?.length > 0 && (
+              {(suggestionsMeta?.total || suggestions?.length) > 0 && (
                 <span className="bg-red-500 text-white text-xs px-2 py-0.5 rounded-full">
-                  {suggestions?.length}
+                  {suggestionsMeta?.total ?? suggestions?.length}
                 </span>
               )}
             </button>
@@ -132,7 +202,7 @@ const FriendList = () => {
         </div>
 
         {/* Friend List Grid */}
-        <div className="p-4 sm:p-6">
+        <div className="p-4 sm:p-6 max-h-[65vh] overflow-y-auto">
           {/* 3. The list was rendered using `loading` and `displayUsers`. */}
           {loading || searchLoading ? (
             <div className="text-center py-12">
@@ -144,11 +214,39 @@ const FriendList = () => {
               <p className="text-gray-500 font-medium">No results found</p>
             </div>
           ) : (
-            <div className="grid grid-cols-1 gap-2.5">
-              {displayUsers.map((item) => (
-                <FriendCard key={item._id} item={item} />
-              ))}
-            </div>
+            <>
+              <div className="grid grid-cols-1 gap-2.5">
+                {displayUsers.map((item, index) => (
+                  <FriendCard
+                    key={item.friend?._id || item._id}
+                    item={item}
+                    isNearBottom={
+                      displayUsers.length <= 2 ||
+                      index >= displayUsers.length - 2
+                    }
+                  />
+                ))}
+              </div>
+              {/* পেজিনেশনের জন্য Show More বাটন */}
+              {currentMeta?.hasMore && (
+                <div className="mt-6 flex justify-center">
+                  <button
+                    onClick={handleShowMore}
+                    disabled={isMoreLoading}
+                    className="px-6 py-2.5 bg-gray-100 hover:bg-gray-200 disabled:opacity-60 text-gray-800 text-sm font-semibold rounded-lg transition-colors flex items-center gap-2"
+                  >
+                    {isMoreLoading ? (
+                      <>
+                        <Loader2 className="w-4 h-4 animate-spin" />
+                        Loading more...
+                      </>
+                    ) : (
+                      "Show More"
+                    )}
+                  </button>
+                </div>
+              )}
+            </>
           )}
         </div>
       </div>
