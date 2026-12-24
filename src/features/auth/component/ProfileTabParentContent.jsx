@@ -161,7 +161,7 @@ const ProfileTabParentContent = () => {
   return (
     <>
       {/* menu section*/}
-      <div className="w-full mx-auto mt-4 sm:mt-6 ">
+      <div className="w-full mx-auto ">
         {/* 4 Responsive Profile Tab Menus */}
         <div className="flex items-center justify-between border-b border-gray-700/70 w-full">
           {menuItems.map((item) => {
@@ -221,8 +221,6 @@ const ProfileTabParentContent = () => {
           )}
         </div>
       </div>
-
-      {/* menu section*/}
     </>
   );
 };

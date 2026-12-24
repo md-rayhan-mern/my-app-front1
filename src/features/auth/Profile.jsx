@@ -148,8 +148,8 @@ const ProfilePage = () => {
   const [activeTab, setActiveTab] = useState("all");
   const { user } = useSelector((state) => state.auth);
   return (
-    <div className="min-h-[calc(100vh-115px)] lg:min-h-[calc(100vh-80px)] w-full flex items-start justify-center pt-4 pb-12 px-3 sm:px-6 lg:px-8">
-      <div className="max-w-6xl w-full rounded-2xl shadow-md overflow-hidden p-4 sm:p-6 lg:p-8 text-center">
+    <div className="min-h-[calc(100vh-115px)] lg:min-h-[calc(100vh-80px)] w-full flex items-start justify-center ">
+      <div className="max-w-4xl  w-full overflow-hidden text-center">
         {/* Profile header */}
         <ProfileHeader
           user={user}

@@ -10,6 +10,10 @@ import {
   UserPen,
 } from "lucide-react";
 import ProfileAllTab from "./ProfileAllTab";
+import ProfileTabParentContent from "./ProfileTabParentContent";
+import AboutSectionTab from "./AboutSectionTab";
+import PhotosSectionTab from "./PhotosSectionTab";
+import FriendsSectionTab from "./FriendsSectionTab";
 
 const ProfileHeader = ({
   user,
@@ -19,20 +23,42 @@ const ProfileHeader = ({
   setActiveTab,
 }) => {
   const showActiveDot = isOwnProfile || isOnline || user?.isOnline;
-  console.log(activeTab);
-
   const tabs = [
     { id: "all", label: "All" },
     { id: "about", label: "About" },
+    { id: "media", label: "Media" },
     { id: "photos", label: "Photos" },
     { id: "friends", label: "Friends" },
   ];
 
+  //Tab selection maping
+  const renderTabContent = () => {
+    switch (activeTab) {
+      case "all":
+        return (
+          <ProfileAllTab user={user} isOwnProfile={true}>
+            <div className="border-gray-200 p-4 text-center text-sm text-gray-500">
+              No posts to show yet.
+            </div>
+          </ProfileAllTab>
+        );
+      case "about":
+        return <AboutSectionTab />;
+      case "media":
+        return <ProfileTabParentContent />;
+      case "photos":
+        return <PhotosSectionTab />;
+      case "friends":
+        return <FriendsSectionTab />;
+      default:
+        return null;
+    }
+  };
   return (
     <div>
-      <div className="max-w-2xl mx-auto bg-white rounded-xl shadow-sm border border-gray-200">
+      <div className="max-w-2xl mx-auto bg-white rounded-none sm:rounded-xl sm:shadow-sm  sm:border sm:border-gray-200">
         {/* ১. কভার ফটো সেকশন */}
-        <div className="relative w-full h-36 sm:h-48 bg-gradient-to-r from-blue-600 to-indigo-600 rounded-t-xl overflow-hidden">
+        <div className="relative w-full h-36 sm:h-48 bg-gradient-to-r from-blue-600 to-indigo-600  rounded-none sm:rounded-t-xl overflow-hidden">
           <img
             key={user?._id}
             src={user?.coverPhoto || "/default-cover.jpg"}
@@ -82,13 +108,13 @@ const ProfileHeader = ({
                 )}
 
                 {/* প্রোফাইল ছবি আপলোড আইকন */}
-                {isOwnProfile && (
+                {true && (
                   <button
                     type="button"
                     title="Update profile picture"
-                    className="absolute bottom-1 right-1 p-1.5 bg-gray-100 hover:bg-gray-200 text-gray-800 rounded-full border-2 border-white shadow-sm transition-colors"
+                    className="absolute bottom-1 right-1.5 p-1 bg-gray-500 hover:bg-gray-500 text-gray-500 rounded-full border-2 border-gray-500 shadow-sm transition-colors"
                   >
-                    <Camera className="w-3.5 h-3.5" />
+                    <Camera className="w-3 h-3" />
                   </button>
                 )}
               </div>
@@ -204,7 +230,7 @@ const ProfileHeader = ({
         </div>
       </div>
       {/* Show tabs content */}
-      <div>{activeTab === "all" ? <ProfileAllTab /> : ""}</div>
+      <div className="max-w-4xl mx-auto mt-1">{renderTabContent()}</div>
     </div>
   );
 };

@@ -34,7 +34,7 @@ const ProfileTabContent = ({ activeTab, items, isLoading, user }) => {
   }
 
   return (
-    <div className="mt-2">
+    <div className="">
       {!isLoading && (!items || items.length === 0) ? (
         <div className="py-12 text-center text-gray-400 bg-gray-800/30 rounded-xl border border-gray-800">
           <p className="text-sm font-medium capitalize">

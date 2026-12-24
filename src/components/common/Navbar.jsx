@@ -10,8 +10,8 @@ import {
   LayoutGrid,
   Home,
   SquarePen,
-  Package,
   Info,
+  Settings,
   MoreVertical,
   LayoutDashboard,
   MessageCircle,
@@ -407,8 +407,8 @@ const Navbar = () => {
                           }`
                         }
                       >
-                        <Gauge className="h-4 w-4" />
-                        <span>Dashboard</span>
+                        <Settings className="h-4 w-4" />
+                        <span>Settings</span>
                       </NavLink>
 
                       {/* Logout menu */}
@@ -549,8 +549,8 @@ const Navbar = () => {
                           onClick={() => setIsThreeDotOpen(false)}
                           className="flex items-center space-x-3 px-4 py-2.5 text-sm text-slate-300 hover:bg-slate-800 hover:text-cyan-400 transition-colors"
                         >
-                          <LayoutDashboard className="h-4 w-4" />
-                          <span>Dashboard</span>
+                          <Settings className="h-4 w-4" />
+                          <span>Settings</span>
                         </Link>
 
                         <button
