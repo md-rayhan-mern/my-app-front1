@@ -1,5 +1,7 @@
 import React, { useState, useEffect, useRef } from "react";
 import { NavLink, Link, useLocation, useNavigate } from "react-router";
+import LogoIcon from "../../assets/icon-full-256.webp";
+import TextLogo from "../../assets/amra-ekoi-barir-sontan.png";
 import {
   ChevronDown,
   Bell,
@@ -171,14 +173,26 @@ const Navbar = () => {
             {/* 1. Logo Section */}
             <Link
               to="/"
-              className="flex-shrink-0 flex items-center space-x-2 cursor-pointer"
+              className="shrink-0 flex items-center justify-center space-x-2 cursor-pointer"
             >
-              <div className="bg-gradient-to-r from-cyan-500 to-blue-600 p-2.5 rounded-xl shadow-md shadow-cyan-500/20">
-                <ShoppingBag className="h-6 w-6 text-white" />
+              <div className="">
+                <img
+                  src={LogoIcon}
+                  alt="আমরা একই বাড়ির সন্তান লোগো"
+                  className="w-15 h-15 md:w-20 md:h-20 object-contain inline"
+                />
+                <img
+                  src={TextLogo}
+                  alt="আমরা একই বাড়ির সন্তান লোগো"
+                  className="w-20 h-20 md:w-30 md:h-30 object-contain inline"
+                />
+              </div>
+              {/* <div className="bg-gradient-to-r from-cyan-500 to-blue-600 p-2.5 rounded-xl shadow-md shadow-cyan-500/20">
+                <ShoppingBag className="h-6 w-6 text-white " />
               </div>
               <span className="text-2xl font-black tracking-wider bg-gradient-to-r from-cyan-400 via-blue-500 to-indigo-500 bg-clip-text text-transparent">
                 NEXUS
-              </span>
+              </span> */}
             </Link>
 
             {/* 2. Desktop menu items (Facebook-Style Icon Tabs) */}

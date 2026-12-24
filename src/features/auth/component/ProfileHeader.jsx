@@ -1,4 +1,5 @@
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
+import { useSelector } from "react-redux";
 import {
   Camera,
   Pencil,
@@ -16,13 +17,34 @@ import PhotosSectionTab from "./PhotosSectionTab";
 import FriendsSectionTab from "./FriendsSectionTab";
 
 const ProfileHeader = ({
-  user,
-  isOwnProfile = true,
-  isOnline = false,
-  activeTab = "all",
+  isOwnProfile,
+  activeTab,
   setActiveTab,
+  targetUserId,
 }) => {
-  const showActiveDot = isOwnProfile || isOnline || user?.isOnline;
+  const { user: authUser } = useSelector((state) => state.auth);
+  const [visitedUser, setVisitedUser] = useState(null);
+  useEffect(() => {
+    if (isOwnProfile) {
+      setVisitedUser(null);
+      return;
+    }
+
+    const fetchHeaderInfo = async () => {
+      try {
+        const res = await axiosInstance.get(`/users/header/${targetUserId}`);
+        setVisitedUser(res.data.user || res.data);
+      } catch (error) {
+        console.error("Failed to fetch profile header:", error);
+      }
+    };
+
+    // if (targetUserId) {
+    //   // fetchHeaderInfo();
+    // }
+  }, [targetUserId, isOwnProfile]);
+  const user = isOwnProfile ? authUser : visitedUser;
+  const showActiveDot = isOwnProfile || user?.isOnline;
   const tabs = [
     { id: "all", label: "All" },
     { id: "about", label: "About" },
@@ -36,20 +58,38 @@ const ProfileHeader = ({
     switch (activeTab) {
       case "all":
         return (
-          <ProfileAllTab user={user} isOwnProfile={true}>
+          <ProfileAllTab
+            user={user}
+            isOwnProfile={isOwnProfile}
+            userId={targetUserId}
+          >
             <div className="border-gray-200 p-4 text-center text-sm text-gray-500">
               No posts to show yet.
             </div>
           </ProfileAllTab>
         );
       case "about":
-        return <AboutSectionTab />;
+        return (
+          <AboutSectionTab userId={targetUserId} isOwnProfile={isOwnProfile} />
+        );
       case "media":
-        return <ProfileTabParentContent />;
+        return (
+          <ProfileTabParentContent
+            userId={targetUserId}
+            isOwnProfile={isOwnProfile}
+          />
+        );
       case "photos":
-        return <PhotosSectionTab />;
+        return (
+          <PhotosSectionTab userId={targetUserId} isOwnProfile={isOwnProfile} />
+        );
       case "friends":
-        return <FriendsSectionTab />;
+        return (
+          <FriendsSectionTab
+            userId={targetUserId}
+            isOwnProfile={isOwnProfile}
+          />
+        );
       default:
         return null;
     }
@@ -100,7 +140,7 @@ const ProfileHeader = ({
                 />
 
                 {/* অনলাইন সবুজ ডট */}
-                {true && (
+                {showActiveDot && (
                   <span
                     title="Active now"
                     className="absolute  top-1.5 right-1.5 w-4 h-4 bg-green-500 border-2 border-white rounded-full"
@@ -108,13 +148,13 @@ const ProfileHeader = ({
                 )}
 
                 {/* প্রোফাইল ছবি আপলোড আইকন */}
-                {true && (
+                {isOwnProfile && (
                   <button
                     type="button"
                     title="Update profile picture"
-                    className="absolute bottom-1 right-1.5 p-1 bg-gray-500 hover:bg-gray-500 text-gray-500 rounded-full border-2 border-gray-500 shadow-sm transition-colors"
+                    className="absolute bottom-1 right-1 lg:right-1.5 p-0.5 lg:p-1.5 bg-[#3A3B3C] hover:bg-[#4E4F50] text-white rounded-full border lg:border-2 border-[#242526] shadow-md transition-colors cursor-pointer"
                   >
-                    <Camera className="w-3 h-3" />
+                    <Camera className="w-3.5 h-3.5 fill-white/10" />
                   </button>
                 )}
               </div>
@@ -136,27 +176,33 @@ const ProfileHeader = ({
                   </span>
                 </p>
               </div>
-              {/* Adress */}
+              {/* Bio & Address */}
               <div className="text-center sm:text-left">
-                {(user?.bio || user?.address?.addressText) && (
+                {/* বায়ো অংশ */}
+                {(isOwnProfile || user?.bio) && (
                   <div className="text-center sm:text-left">
                     <div className="flex items-center justify-center sm:justify-start gap-1.5">
                       <UserPen className="w-3.5 h-3.5 text-gray-500" />
-                      {true && (
-                        <p className="text-sm text-gray-700 leading-relaxed">
-                          {"Create your short description.."}
-                        </p>
-                      )}
-                    </div>
-                    <div className="flex items-center justify-center sm:justify-start gap-1.5">
-                      {user?.address?.addressText && (
-                        <p className="text-xs text-gray-500 flex items-center justify-center sm:justify-start gap-1">
-                          <MapPin className="w-3.5 h-3.5 text-gray-400 shrink-0" />
-                          <span>Lives in {user.address.addressText}</span>
-                        </p>
-                      )}
+                      <p className="text-sm text-gray-700 leading-relaxed">
+                        {user?.bio || "Create your short description.."}
+                      </p>
                     </div>
                   </div>
+                )}
+              </div>
+              <div className="flex items-center justify-center sm:justify-start gap-1.5">
+                {/* ঠিকানা অংশ */}
+                {(isOwnProfile || user?.address?.addressText || user?.city) && (
+                  <p className="text-xs text-gray-500 flex items-center justify-center sm:justify-start gap-1">
+                    <MapPin className="w-3.5 h-3.5 text-gray-400 shrink-0" />
+                    <span>
+                      {user?.address?.addressText
+                        ? `Lives in ${user.address.addressText}`
+                        : user?.city
+                          ? `Lives in ${user.city}`
+                          : "Add your current city or address"}
+                    </span>
+                  </p>
                 )}
               </div>
             </div>
