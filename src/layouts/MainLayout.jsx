@@ -45,7 +45,7 @@ const MainLayout = () => {
     socket.on("connect", handleConnect);
     // 4. Receiving real-time notifications from the server
     const handleNewNotification = (newNotif) => {
-      console.log("🔥 Live notification come:", newNotif);
+      //console.log("🔥 Live notification come:", newNotif);
       // Adding to the Redux store (will be placed at the beginning of the list, and `unreadCount` will increase by 1)
       dispatch(addRealTimeNotification(newNotif));
       if (newNotif.type === "friend_request") {

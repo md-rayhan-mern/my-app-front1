@@ -85,7 +85,7 @@ const authSlice = createSlice({
     setCredentials: (state, action) => {
       // সেফটি চেক: payload না থাকলে ক্র্যাশ করবে না
       if (!action.payload) return;
-      console.log(action?.payload.token);
+      //console.log(action?.payload.token);
       const { user, token } = action.payload;
       console.log(user);
 

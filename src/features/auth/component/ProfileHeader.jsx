@@ -1,0 +1,212 @@
+import React, { useState } from "react";
+import {
+  Camera,
+  Pencil,
+  UserPlus,
+  MessageCircle,
+  MapPin,
+  MoreHorizontal,
+  Users,
+  UserPen,
+} from "lucide-react";
+import ProfileAllTab from "./ProfileAllTab";
+
+const ProfileHeader = ({
+  user,
+  isOwnProfile = true,
+  isOnline = false,
+  activeTab = "all",
+  setActiveTab,
+}) => {
+  const showActiveDot = isOwnProfile || isOnline || user?.isOnline;
+  console.log(activeTab);
+
+  const tabs = [
+    { id: "all", label: "All" },
+    { id: "about", label: "About" },
+    { id: "photos", label: "Photos" },
+    { id: "friends", label: "Friends" },
+  ];
+
+  return (
+    <div>
+      <div className="max-w-2xl mx-auto bg-white rounded-xl shadow-sm border border-gray-200">
+        {/* ১. কভার ফটো সেকশন */}
+        <div className="relative w-full h-36 sm:h-48 bg-gradient-to-r from-blue-600 to-indigo-600 rounded-t-xl overflow-hidden">
+          <img
+            key={user?._id}
+            src={user?.coverPhoto || "/default-cover.jpg"}
+            alt="Cover"
+            onError={(e) => {
+              e.target.onerror = null;
+              e.target.style.display = "none";
+            }}
+            className="w-full h-full object-cover"
+          />
+
+          {/* নিজের প্রোফাইল হলে কভার ফটো পরিবর্তনের বাটন */}
+          {isOwnProfile && (
+            <button
+              type="button"
+              className="absolute bottom-3 right-3 px-3 py-1.5 bg-white/90 hover:bg-white text-gray-800 text-xs font-semibold rounded-lg shadow-sm flex items-center gap-1.5 transition-all"
+            >
+              <Camera className="w-4 h-4 text-gray-700" />
+              <span className="hidden sm:inline">Edit cover photo</span>
+            </button>
+          )}
+        </div>
+
+        {/* ২. প্রোফাইল ইনফো ও অ্যাকশন বাটন সেকশন (ছবির মতো বাম-ডান লেআউট) */}
+        <div className="px-4 sm:px-6 pb-4 border-b border-gray-700 mt-5">
+          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+            {/* বাম পাশ: ওভারল্যাপ করা প্রোফাইল ছবি + নাম ও বায়ো */}
+            <div className="flex flex-col sm:flex-row items-center sm:items-end gap-3 sm:gap-4 -mt-12 sm:-mt-14 z-10">
+              {/* প্রোফাইল ছবি */}
+              <div className="relative shrink-0">
+                <img
+                  src={user?.profilePic || "/default-avatar.png"}
+                  alt={user?.name || "Profile"}
+                  onError={(e) => {
+                    e.target.onerror = null;
+                    e.target.src = "/default-avatar.png";
+                  }}
+                  className="w-24 h-24 sm:w-28 sm:h-28 rounded-full object-cover border-4 border-white shadow-md bg-white"
+                />
+
+                {/* অনলাইন সবুজ ডট */}
+                {true && (
+                  <span
+                    title="Active now"
+                    className="absolute  top-1.5 right-1.5 w-4 h-4 bg-green-500 border-2 border-white rounded-full"
+                  ></span>
+                )}
+
+                {/* প্রোফাইল ছবি আপলোড আইকন */}
+                {isOwnProfile && (
+                  <button
+                    type="button"
+                    title="Update profile picture"
+                    className="absolute bottom-1 right-1 p-1.5 bg-gray-100 hover:bg-gray-200 text-gray-800 rounded-full border-2 border-white shadow-sm transition-colors"
+                  >
+                    <Camera className="w-3.5 h-3.5" />
+                  </button>
+                )}
+              </div>
+            </div>
+            {/* ইউজারের নাম, ফলোয়ার/ফ্রেন্ড কাউন্ট ও বায়ো */}
+            <div className="flex-1 text-center sm:text-left">
+              {/* name */}
+              <div className="text-center sm:text-left sm:pb-1">
+                <h1 className="text-xl sm:text-2xl font-bold text-gray-900">
+                  {user?.name || "User Name"}
+                </h1>
+              </div>
+              {/* frinds count */}
+              <div className="text-center sm:text-left ">
+                <p className="text-sm font-semibold text-gray-600 flex items-center justify-center sm:justify-start gap-1.5">
+                  <Users className="w-3.5 h-3.5 text-gray-500" />
+                  <span className="text-sm text-gray-700 leading-relaxed">
+                    {user?.friendsCount || 0} friends
+                  </span>
+                </p>
+              </div>
+              {/* Adress */}
+              <div className="text-center sm:text-left">
+                {(user?.bio || user?.address?.addressText) && (
+                  <div className="text-center sm:text-left">
+                    <div className="flex items-center justify-center sm:justify-start gap-1.5">
+                      <UserPen className="w-3.5 h-3.5 text-gray-500" />
+                      {true && (
+                        <p className="text-sm text-gray-700 leading-relaxed">
+                          {"Create your short description.."}
+                        </p>
+                      )}
+                    </div>
+                    <div className="flex items-center justify-center sm:justify-start gap-1.5">
+                      {user?.address?.addressText && (
+                        <p className="text-xs text-gray-500 flex items-center justify-center sm:justify-start gap-1">
+                          <MapPin className="w-3.5 h-3.5 text-gray-400 shrink-0" />
+                          <span>Lives in {user.address.addressText}</span>
+                        </p>
+                      )}
+                    </div>
+                  </div>
+                )}
+              </div>
+            </div>
+            {/* ডান পাশ: অ্যাকশন বাটনসমূহ */}
+            <div className="flex items-center justify-center sm:justify-end gap-2 sm:pb-1">
+              {isOwnProfile ? (
+                <button
+                  type="button"
+                  className="px-4 py-2 bg-gray-300 hover:bg-gray-200 text-gray-800 text-xs sm:text-sm font-semibold rounded-lg flex items-center gap-1.5 transition-colors"
+                >
+                  <Pencil className="w-4 h-4" />
+                  Edit profile
+                </button>
+              ) : (
+                <>
+                  <button
+                    type="button"
+                    className="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white text-xs sm:text-sm font-semibold rounded-lg flex items-center gap-1.5 transition-colors"
+                  >
+                    <UserPlus className="w-4 h-4" />
+                    Add friend
+                  </button>
+                  <button
+                    type="button"
+                    className="px-4 py-2 bg-gray-300 hover:bg-gray-200 text-gray-800 text-xs sm:text-sm font-semibold rounded-lg flex items-center gap-1.5 transition-colors"
+                  >
+                    <MessageCircle className="w-4 h-4" />
+                    Message
+                  </button>
+                </>
+              )}
+            </div>
+          </div>
+        </div>
+
+        {/* ৩. নিচের নেভিগেশন ট্যাব বার (ছবির মতো আন্ডারলাইন স্টাইল) */}
+        <div className="px-4 sm:px-6 border-t border-gray-200 flex items-center justify-between">
+          <div className="flex items-center gap-1 sm:gap-2 overflow-x-auto">
+            {tabs.map((tab) => {
+              const isActive = activeTab === tab.id;
+              return (
+                <button
+                  key={tab.id}
+                  type="button"
+                  onClick={() => setActiveTab(tab.id)}
+                  className={`relative px-3 sm:px-4 py-3 text-xs sm:text-sm font-semibold whitespace-nowrap transition-colors ${
+                    isActive
+                      ? "text-blue-600"
+                      : "text-gray-600 hover:bg-gray-50 rounded-lg my-1 py-2"
+                  }`}
+                >
+                  {tab.label}
+
+                  {/* অ্যাক্টিভ ট্যাবের নিচের নীল দাগ */}
+
+                  {isActive && (
+                    <span className="absolute bottom-0 left-0 right-0 h-0.5 bg-blue-600 rounded-t-full"></span>
+                  )}
+                </button>
+              );
+            })}
+          </div>
+
+          {/* ডানপাশের থ্রি-ডট বাটন */}
+          <button
+            type="button"
+            className="p-2 text-gray-500 hover:bg-gray-100 rounded-lg transition-colors"
+          >
+            <MoreHorizontal className="w-4 h-4" />
+          </button>
+        </div>
+      </div>
+      {/* Show tabs content */}
+      <div>{activeTab === "all" ? <ProfileAllTab /> : ""}</div>
+    </div>
+  );
+};
+
+export default ProfileHeader;

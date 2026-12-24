@@ -4,6 +4,8 @@ import { Heart, MessageCircle, Play, Sparkles, X } from "lucide-react";
 const ProfileTabContent = ({ activeTab, items, isLoading, user }) => {
   const [selectedItem, setSelectedItem] = useState(null);
   const [isModalOpen, setIsModalOpen] = useState(false);
+  //console.log(items);
+
   // Smooth popup open animation
   const openModal = (item) => {
     setSelectedItem(item);

@@ -31,7 +31,7 @@ export const markNotificationAsRead = createAsyncThunk(
       const response = await Api.patch(
         `${notificationsReadUrl}/${notificationId}/read`,
       );
-      console.log(response);
+      //console.log(response);
       return response?.data;
     } catch (error) {
       return rejectWithValue(

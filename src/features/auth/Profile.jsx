@@ -1,7 +1,9 @@
-import { useState, useEffect } from "react";
-import { MapPin, Mail, Edit3, Grid, Film, Image, Sparkles } from "lucide-react";
-import ProfileTabContent from "./component/ProfileTabContent";
+import { useState } from "react";
+import { Edit3 } from "lucide-react";
 import { useSelector } from "react-redux";
+import ProfileHeader from "./component/ProfileHeader";
+import ProfileAllTab from "./component/ProfileAllTab";
+import ProfileTabParentContent from "./component/ProfileTabParentContent";
 // Dummy Data
 const DUMMY_DATA = {
   posts: [
@@ -143,124 +145,18 @@ const DUMMY_DATA = {
 };
 const ProfilePage = () => {
   // State for tracking which tab is active
-  const [activeTab, setActiveTab] = useState("posts");
+  const [activeTab, setActiveTab] = useState("all");
   const { user } = useSelector((state) => state.auth);
-  const [tabData, setTabData] = useState([]);
-  const [isLoading, setIsLoading] = useState(false);
-  //console.log(user);
-  // 4 menu items and their Lucide icons
-  const menuItems = [
-    { id: "posts", label: "POSTS", icon: Grid },
-    { id: "reels", label: "REELS", icon: Film },
-    { id: "photos", label: "PHOTOS", icon: Image },
-    { id: "highlights", label: "HIGHLIGHT", icon: Sparkles },
-  ];
-  useEffect(() => {
-    setIsLoading(true);
-    setTabData(DUMMY_DATA[activeTab] || []);
-    setIsLoading(false);
-  }, [activeTab]);
-
   return (
     <div className="min-h-[calc(100vh-115px)] lg:min-h-[calc(100vh-80px)] w-full flex items-start justify-center pt-4 pb-12 px-3 sm:px-6 lg:px-8">
       <div className="max-w-6xl w-full rounded-2xl shadow-md overflow-hidden p-4 sm:p-6 lg:p-8 text-center">
-        {/* Profile picture */}
-        <img
-          src={user?.avatar || "https://unsplash.com"}
-          alt="Profile"
-          className="w-24 h-24 rounded-full mx-auto object-cover border-4 border-indigo-100"
+        {/* Profile header */}
+        <ProfileHeader
+          user={user}
+          isOwnProfile={false}
+          activeTab={activeTab}
+          setActiveTab={setActiveTab}
         />
-
-        {/* Name & Profession */}
-        <h2 className="mt-4 text-xl font-bold text-gray-50">
-          {user?.name?.toUpperCase()}
-        </h2>
-        <p className="text-sm text-indigo-600 font-medium">Web Developer</p>
-
-        {/* Short bio */}
-        <p className="mt-3 text-gray-400 text-sm">
-          আমি React এবং Tailwind CSS দিয়ে ওয়েবসাইট তৈরি করতে ভালোবাসি।
-        </p>
-
-        {/* Location and Email */}
-        <div className="mt-4 flex flex-wrap justify-center gap-4 text-xs text-gray-500">
-          <span className="flex items-center gap-1">
-            <MapPin className="w-4 h-4 text-gray-400" />
-            ঢাকা, বাংলাদেশ
-          </span>
-          <span className="flex items-center gap-1">
-            <Mail className="w-4 h-4 text-gray-400" />
-            {user?.email}
-          </span>
-        </div>
-        {/* menu section*/}
-        <div className="w-full mx-auto mt-4 sm:mt-6">
-          {/* 4 Responsive Profile Tab Menus */}
-          <div className="flex items-center justify-between border-b border-gray-700/70 w-full">
-            {menuItems.map((item) => {
-              const IconComponent = item.icon;
-              const isActive = activeTab === item.id;
-
-              return (
-                <button
-                  key={item.id}
-                  onClick={() => setActiveTab(item.id)}
-                  className={`flex-1 flex items-center justify-center gap-1 sm:gap-1.5 py-2.5 sm:py-3 px-1 text-[10px] min-[370px]:text-xs sm:text-sm font-medium border-b-2 transition-all duration-200 cursor-pointer ${
-                    isActive
-                      ? "border-blue-500 text-blue-500"
-                      : "border-transparent text-gray-400 hover:text-gray-200 hover:border-gray-600"
-                  }`}
-                >
-                  <IconComponent className="w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0" />
-                  <span className="truncate">{item.label}</span>
-                </button>
-              );
-            })}
-          </div>
-
-          {/* Content below, based on the selected menu */}
-          <div className="py-6 px-2 text-gray-200">
-            {activeTab === "posts" && (
-              <ProfileTabContent
-                activeTab={activeTab}
-                items={tabData}
-                isLoading={isLoading}
-                user={user}
-              />
-            )}
-            {activeTab === "reels" && (
-              <ProfileTabContent
-                activeTab={activeTab}
-                items={tabData}
-                isLoading={isLoading}
-                user={user}
-              />
-            )}
-            {activeTab === "photos" && (
-              <ProfileTabContent
-                activeTab={activeTab}
-                items={tabData}
-                isLoading={isLoading}
-                user={user}
-              />
-            )}
-            {activeTab === "highlights" && (
-              <ProfileTabContent
-                activeTab={activeTab}
-                items={tabData}
-                isLoading={isLoading}
-                user={user}
-              />
-            )}
-          </div>
-        </div>
-
-        {/* menu section*/}
-        {/* Edit button */}
-        <button className="mt-6 w-full bg-indigo-600 hover:bg-indigo-700 text-white py-2 rounded-xl text-sm font-medium flex items-center justify-center gap-2 transition">
-          <Edit3 className="w-4 h-4" />
-          Edit profile
-        </button>
       </div>
     </div>
   );
