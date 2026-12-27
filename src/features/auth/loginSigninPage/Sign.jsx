@@ -1,8 +1,8 @@
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import toast from "react-hot-toast";
 import { Link, useNavigate, useLocation } from "react-router";
-import { registerUser } from "../authSlice.js";
+import { registerUser, clearAuthStatus } from "../authSlice.js";
 
 export const Register = () => {
   const dispatch = useDispatch();
@@ -12,6 +12,10 @@ export const Register = () => {
   const { loading } = useSelector((state) => state.auth);
   // ইউজার যেই পেইজ থেকে এসেছে সেই পাথ ধরা (না থাকলে ডিফল্ট "/")
   const from = location.state?.from?.pathname || "/";
+  // ✅ ৩. পেইজে ঢোকার সময় আগে থেকে কোনো পুরনো মেসেজ/এরর থাকলে তা পরিষ্কার করা
+  useEffect(() => {
+    dispatch(clearAuthStatus());
+  }, [dispatch]);
   const [formData, setFormData] = useState({
     name: "",
     phone: "",
@@ -63,7 +67,11 @@ export const Register = () => {
       });
       // সাইনআপ সফল হলে ইউজার যেই পেইজ থেকে এসেছিল সেখানেই নিয়ে যাবে
       navigate(from, { replace: true });
-    } catch (error) {}
+    } catch (error) {
+    } finally {
+      // ✅ ৪. সাইনআপ সফল বা ব্যর্থ যা-ই হোক, স্টোরের পুরনো message/error মুছে ফেলা হলো
+      dispatch(clearAuthStatus());
+    }
   };
 
   return (

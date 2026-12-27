@@ -1,8 +1,8 @@
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import toast from "react-hot-toast";
 import { Link, useLocation } from "react-router";
 import { useSelector, useDispatch } from "react-redux";
-import { loginUser } from "../authSlice";
+import { loginUser, clearAuthStatus } from "../authSlice";
 
 export const Login = () => {
   const location = useLocation();
@@ -12,7 +12,10 @@ export const Login = () => {
   const { loading } = useSelector((state) => state.auth);
   // console.log(token);
   // console.log(user);
-
+  // ১. পেইজে ঢোকার সময় আগে থেকে কোনো পুরনো মেসেজ/এরর থাকলে তা পরিষ্কার করা
+  useEffect(() => {
+    dispatch(clearAuthStatus());
+  }, [dispatch]);
   const handleLogin = async (e) => {
     e.preventDefault();
 
@@ -33,7 +36,11 @@ export const Login = () => {
           error: (err) => err?.message || err || "Login failed!",
         },
       );
-    } catch (error) {}
+    } catch (error) {
+    } finally {
+      // ✅ নতুন যোগ করুন: লগইন সফল বা ব্যর্থ যা-ই হোক, স্টোরের পুরনো message/error মুছে ফেলা হলো
+      dispatch(clearAuthStatus());
+    }
   };
 
   return (
