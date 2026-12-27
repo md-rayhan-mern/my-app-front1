@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from "react";
+import { Link, NavLink } from "react-router";
 import { useSelector, useDispatch } from "react-redux";
 import SerchBox from "../../friends/components/SerchBox.jsx";
 import { Users, MoreHorizontal } from "lucide-react";
@@ -12,58 +13,6 @@ import {
   SEARCH_FILTERS,
 } from "../../../constants/socialConstants";
 import FriendCard from "../../friends/components/FriendCard";
-
-// ডেমো ফ্রেন্ডস তালিকা (আপনার স্ক্রিনশটের তথ্য অনুযায়ী)
-const FRIENDS_DATA = [
-  {
-    id: 1,
-    name: "Mb Sifat",
-    mutual: "10 mutual friends",
-    avatar: "https://unsplash.com",
-    category: [
-      "friends",
-      "recently_added",
-      "current_city",
-      "followers",
-      "following",
-    ],
-  },
-  {
-    id: 2,
-    name: "Rakib R. Rahman",
-    mutual: "25 mutual friends",
-    avatar: "https://unsplash.com",
-    category: ["friends", "hometown", "followers", "following"],
-  },
-  {
-    id: 3,
-    name: "Far Din",
-    mutual: "15 mutual friends",
-    avatar: "https://unsplash.com",
-    category: ["friends", "recently_added", "birthdays", "following"],
-  },
-  {
-    id: 4,
-    name: "MD Hasan Kban",
-    mutual: "84 mutual friends",
-    avatar: "https://unsplash.com",
-    category: ["friends", "current_city", "hometown", "followers"],
-  },
-  {
-    id: 5,
-    name: "Md Suny",
-    mutual: "30 mutual friends",
-    avatar: "https://unsplash.com",
-    category: ["friends", "birthdays", "followers", "following"],
-  },
-  {
-    id: 6,
-    name: "Shadin Ahmed",
-    mutual: "",
-    avatar: null, // ডিফল্ট অ্যাভাটার দেখানোর জন্য null রাখা হয়েছে
-    category: ["friends", "recently_added", "following"],
-  },
-];
 
 const FRIEND_TABS = [
   { id: "friends", label: "Friends" },
@@ -94,6 +43,8 @@ export default function FriendsSectionTab() {
     loading,
     moreLoading,
   } = useSelector((state) => state.friendship);
+  console.log(pendingRequests);
+
   // To automatically fetch the friend list and pending requests when the page loads
   useEffect(() => {
     dispatch(
@@ -103,10 +54,17 @@ export default function FriendsSectionTab() {
         limit: LIMIT,
       }),
     );
+    dispatch(
+      fetchFriendList({
+        status: FRIENDSHIP_STATUS.PENDING,
+        page: 1,
+        limit: LIMIT,
+      }),
+    );
   }, [dispatch]);
   //for button  handler
   const handleLoadFriends = () => {
-    setActiveTab("all");
+    setActiveTab("friends");
     setSearchQuery("");
     dispatch(clearSearchResults());
     dispatch(
@@ -165,7 +123,7 @@ export default function FriendsSectionTab() {
     }
   };
 
-  console.log(displayUsers);
+  //console.log(displayUsers);
 
   return (
     <div className="min-h-screen  text-[#e4e6eb]  flex justify-center items-start font-sans">
@@ -191,13 +149,26 @@ export default function FriendsSectionTab() {
               />
             </div>
 
-            <button className="text-[#2d88ff] hover:bg-[#2d88ff]/10 font-semibold text-[15px] px-2.5 py-1.5 rounded-md transition-colors whitespace-nowrap cursor-pointer">
+            <NavLink
+              onClick={() => setActiveTab(null)}
+              className={({ isActive }) =>
+                isActive
+                  ? "text-blue-500 border-b-2 border-blue-500 font-semibold pb-2"
+                  : "text-[#2d88ff] hover:bg-[#2d88ff]/10 font-semibold text-[15px] px-2.5 py-1.5 rounded-md transition-colors whitespace-nowrap cursor-pointer"
+              }
+            >
               Friend requests
-            </button>
+            </NavLink>
 
-            <button className="text-[#2d88ff] hover:bg-[#2d88ff]/10 font-semibold text-[15px] px-2.5 py-1.5 rounded-md transition-colors whitespace-nowrap cursor-pointer">
+            <NavLink
+              className={({ isActive }) =>
+                isActive
+                  ? "text-blue-500 border-b-2 border-blue-500 font-semibold pb-2"
+                  : "text-[#2d88ff] hover:bg-[#2d88ff]/10 font-semibold text-[15px] px-2.5 py-1.5 rounded-md transition-colors whitespace-nowrap cursor-pointer"
+              }
+            >
               Find friends
-            </button>
+            </NavLink>
 
             <button
               title="More options"

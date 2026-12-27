@@ -33,8 +33,8 @@ const FriendList = () => {
     loading,
     moreLoading,
   } = useSelector((state) => state.friendship);
-  //console.log(friendsMeta);
-  // console.log(friendsMeta?.total);
+  // console.log(suggestions);
+  // console.log(suggestionsMeta);
 
   // To automatically fetch the friend list and pending requests when the page loads
   useEffect(() => {
@@ -47,6 +47,13 @@ const FriendList = () => {
     );
     dispatch(
       fetchFriendList({
+        status: FRIENDSHIP_STATUS.PENDING,
+        page: 1,
+        limit: LIMIT,
+      }),
+    );
+    dispatch(
+      fetchFriendSuggestions({
         status: FRIENDSHIP_STATUS.PENDING,
         page: 1,
         limit: LIMIT,

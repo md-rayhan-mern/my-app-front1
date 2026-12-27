@@ -24,13 +24,15 @@ const FriendCard = ({ item, isNearBottom = false }) => {
   const { sentRequests, actionLoadingId } = useSelector(
     (state) => state.friendship,
   );
+  //console.log(item);
+
   const [showMenu, setShowMenu] = useState(false);
   const menuRef = useRef(null);
   // 1. Data normalization (will support both 'friend' objects and direct 'user' objects)
   const userData = item?.friend ? item.friend : item;
 
   const targetUserId = userData?._id;
-  // [UPDATED] এই নির্দিষ্ট কার্ডটির কোনো অ্যাকশন চলছে কি না তা চেক করা
+  // এই নির্দিষ্ট কার্ডটির কোনো অ্যাকশন চলছে কি না তা চেক করা
   const isActionLoading = actionLoadingId === targetUserId;
   // 2. Status determination ('friend' | 'request' | 'suggestion')
   let cardStatus = "suggestion";
@@ -81,7 +83,11 @@ const FriendCard = ({ item, isNearBottom = false }) => {
     dispatch(acceptFriendRequest(targetUserId));
   };
   return (
-    <div className="flex items-center justify-between p-2.5 rounded-xl border border-gray-200 hover:shadow-md transition-shadow bg-white z-50">
+    <div
+      className={`flex items-center justify-between p-2.5 rounded-xl border border-gray-200 hover:shadow-md transition-shadow bg-white ${
+        showMenu ? "relative z-30" : "relative z-0"
+      }`}
+    >
       {/* Left side: Profile picture and name */}
       <div className="flex items-center gap-2.5 min-w-0">
         <div className="relative flex-shrink-0">
@@ -134,27 +140,38 @@ const FriendCard = ({ item, isNearBottom = false }) => {
             )}
 
             {cardStatus === "suggestion" && (
-              <button
-                onClick={onAddFriend}
-                disabled={isActionLoading}
-                className={`px-3 py-1.5 text-xs font-semibold rounded-lg flex items-center gap-1 ${
-                  isRequestSent
-                    ? "bg-gray-200 text-gray-800"
-                    : "bg-blue-50 text-blue-600"
-                }`}
-              >
-                {isActionLoading ? (
-                  <Loader2 className="w-3.5 h-3.5 animate-spin" />
-                ) : isRequestSent ? (
-                  <>
-                    <Check className="w-3.5 h-3.5" /> Request Sent
-                  </>
-                ) : (
-                  <>
-                    <UserPlus className="w-3.5 h-3.5" /> Add Friend
-                  </>
+              <>
+                <button
+                  onClick={onAddFriend}
+                  disabled={isActionLoading}
+                  className={`px-3 py-1.5 text-xs font-semibold rounded-lg flex items-center gap-1 ${
+                    isRequestSent
+                      ? "bg-gray-200 text-gray-800"
+                      : "bg-blue-50 text-blue-600"
+                  }`}
+                >
+                  {isActionLoading ? (
+                    <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                  ) : isRequestSent ? (
+                    <>
+                      <Check className="w-3.5 h-3.5" /> Request Sent
+                    </>
+                  ) : (
+                    <>
+                      <UserPlus className="w-3.5 h-3.5" /> Add Friend
+                    </>
+                  )}
+                </button>
+                {!isRequestSent && (
+                  <button
+                    onClick={onRemove}
+                    disabled={isActionLoading}
+                    className="px-2.5 py-1 text-[11px] font-semibold rounded-md bg-gray-100 hover:bg-gray-200 text-gray-700"
+                  >
+                    Remove
+                  </button>
                 )}
-              </button>
+              </>
             )}
           </div>
         </div>
