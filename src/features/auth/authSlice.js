@@ -65,11 +65,60 @@ export const registerUser = createAsyncThunk(
     }
   },
 );
+// ✅ ১. প্রোফাইল পিকচার আপলোড Thunk
+export const updateProfilePic = createAsyncThunk(
+  "auth/updateProfilePic",
+  async (formData, { rejectWithValue }) => {
+    try {
+      const url = import.meta.env.VITE_PROFILEPIC_UPDATE;
+      const response = await Api.patch(url, formData, {
+        headers: {
+          "Content-Type": "multipart/form-data",
+        },
+      });
+
+      // আপডেটেড ইউজার localStorage-এ সেভ করা
+      if (response?.data?.user) {
+        localStorage.setItem("user", JSON.stringify(response.data.user));
+      }
+      return response;
+    } catch (error) {
+      return rejectWithValue(
+        error?.response?.data?.message || "Failed to update profile picture!",
+      );
+    }
+  },
+);
+// ✅ ২. কভার ফটো আপলোড Thunk
+export const updateCoverPhoto = createAsyncThunk(
+  "auth/updateCoverPhoto",
+  async (formData, { rejectWithValue }) => {
+    try {
+      const url = import.meta.env.VITE_COVERPHOTO_UPDATE;
+      const response = await Api.patch(url, formData, {
+        headers: {
+          "Content-Type": "multipart/form-data",
+        },
+      });
+
+      // আপডেটেড ইউজার localStorage-এ সেভ করা
+      if (response?.data?.user) {
+        localStorage.setItem("user", JSON.stringify(response.data.user));
+      }
+      return response;
+    } catch (error) {
+      return rejectWithValue(
+        error?.response?.data?.message || "Failed to update cover photo!",
+      );
+    }
+  },
+);
 const storedUser = JSON.parse(localStorage.getItem("user") || "null");
 const storedToken = localStorage.getItem("accessToken") || null;
 const initialState = {
   isAuthenticated: !!localStorage.getItem("user"), //!!storedUser?.token,
   loading: false,
+  mediaLoading: false,
   message: null,
   user: storedUser,
   token: storedToken,
@@ -87,7 +136,6 @@ const authSlice = createSlice({
       if (!action.payload) return;
       //console.log(action?.payload.token);
       const { user, token } = action.payload;
-      console.log(user);
 
       if (user) {
         state.user = user;
@@ -105,6 +153,11 @@ const authSlice = createSlice({
       state.user = null;
       state.token = null;
       state.message = "Logout Success";
+      state.error = null;
+    },
+    // নতুন যোগ করুন: টোস্ট মেসেজ দেখানোর পর মেসেজ/এরর ক্লিয়ার করার জন্য
+    clearAuthStatus: (state) => {
+      state.message = null;
       state.error = null;
     },
   },
@@ -152,9 +205,44 @@ const authSlice = createSlice({
         state.loading = false;
         state.isAuthenticated = false;
         state.error = action.payload;
+      })
+      // Profile Pic Upload Cases
+      .addCase(updateProfilePic.pending, (state) => {
+        state.mediaLoading = true;
+        state.message = null;
+        state.error = null;
+      })
+      .addCase(updateProfilePic.fulfilled, (state, action) => {
+        state.mediaLoading = false;
+        if (action?.payload?.data?.user) {
+          state.user = action.payload.data.user;
+        }
+        state.message = action.payload?.message;
+      })
+      .addCase(updateProfilePic.rejected, (state, action) => {
+        state.mediaLoading = false;
+        state.error = action.payload;
+      })
+
+      // Cover Photo Upload Cases
+      .addCase(updateCoverPhoto.pending, (state) => {
+        state.mediaLoading = true;
+        state.message = null;
+        state.error = null;
+      })
+      .addCase(updateCoverPhoto.fulfilled, (state, action) => {
+        state.mediaLoading = false;
+        if (action?.payload?.data?.user) {
+          state.user = action.payload.data.user;
+        }
+        state.message = action.payload?.message;
+      })
+      .addCase(updateCoverPhoto.rejected, (state, action) => {
+        state.mediaLoading = false;
+        state.error = action.payload;
       });
   },
 });
 
-export const { setCredentials, logout } = authSlice.actions;
+export const { setCredentials, logout, clearAuthStatus } = authSlice.actions;
 export default authSlice.reducer;

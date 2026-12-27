@@ -15,6 +15,7 @@ import ProfileTabParentContent from "./ProfileTabParentContent";
 import AboutSectionTab from "./AboutSectionTab";
 import PhotosSectionTab from "./PhotosSectionTab";
 import FriendsSectionTab from "./FriendsSectionTab";
+import { MediaUploadModal } from "../common/MediaUploadModal";
 
 const ProfileHeader = ({
   isOwnProfile,
@@ -24,6 +25,7 @@ const ProfileHeader = ({
 }) => {
   const { user: authUser } = useSelector((state) => state.auth);
   const [visitedUser, setVisitedUser] = useState(null);
+  const [uploadModalType, setUploadModalType] = useState(null);
   useEffect(() => {
     if (isOwnProfile) {
       setVisitedUser(null);
@@ -124,6 +126,7 @@ const ProfileHeader = ({
           {isOwnProfile && (
             <button
               type="button"
+              onClick={() => setUploadModalType("cover")}
               className="absolute bottom-3 right-3 px-3 py-1.5 bg-white/90 hover:bg-white text-gray-800 text-xs font-semibold rounded-lg shadow-sm flex items-center gap-1.5 transition-all"
             >
               <Camera className="w-4 h-4 text-gray-700" />
@@ -161,6 +164,7 @@ const ProfileHeader = ({
                 {isOwnProfile && (
                   <button
                     type="button"
+                    onClick={() => setUploadModalType("profile")}
                     title="Update profile picture"
                     className="absolute bottom-1 right-1 lg:right-1.5 p-0.5 lg:p-1.5 bg-[#3A3B3C] hover:bg-[#4E4F50] text-white rounded-full border lg:border-2 border-[#242526] shadow-md transition-colors cursor-pointer"
                   >
@@ -168,6 +172,14 @@ const ProfileHeader = ({
                   </button>
                 )}
               </div>
+
+              {/* Popup Upload model */}
+              <MediaUploadModal
+                isOpen={Boolean(uploadModalType)}
+                uploadType={uploadModalType}
+                onClose={() => setUploadModalType(null)}
+              />
+              {/* Popup Upload model */}
             </div>
             {/* ইউজারের নাম, ফলোয়ার/ফ্রেন্ড কাউন্ট ও বায়ো */}
             <div className="flex-1 text-center sm:text-left">
