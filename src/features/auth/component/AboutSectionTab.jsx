@@ -32,8 +32,11 @@ const TABS = [
   { id: "contact", label: "Contact info" },
 ];
 
-export default function AboutSectionTab() {
+export default function AboutSectionTab({ user, userId, isOwnProfile }) {
   const [activeTab, setActiveTab] = useState("intro");
+  console.log(user);
+  console.log(userId);
+  console.log(isOwnProfile);
 
   return (
     <div className="min-h-screen text-[#e4e6eb] flex justify-center items-start font-sans">
@@ -80,14 +83,13 @@ export default function AboutSectionTab() {
                     Bio
                   </h3>
                   <div className="flex items-start justify-between gap-4">
-                    <div className="flex items-start gap-3 text-[15px] leading-snug text-left sm:text-center">
-                      <Hand className="w-5 h-5 text-[#b0b3b8] shrink-0 mt-0.5" />
-                      <p>
-                        Professional web Design & Developer...
-                        <br />
-                        Make for anyone! OR any Company!
-                      </p>
-                    </div>
+                    {(isOwnProfile || user?.bio) && (
+                      <div className="flex items-start gap-3 text-[15px] leading-snug text-left sm:text-center">
+                        <Hand className="w-5 h-5 text-[#b0b3b8] shrink-0 mt-0.5" />
+                        {user?.bio || "Create your short description.."}
+                      </div>
+                    )}
+
                     <div className="flex items-center gap-2 shrink-0">
                       <span title="Public" className="p-2 text-[#b0b3b8]">
                         <Globe className="w-4 h-4" />
@@ -108,22 +110,30 @@ export default function AboutSectionTab() {
                     Pinned details
                   </h3>
                   <div className="flex items-start sm:items-center justify-between gap-4">
-                    <div className="flex flex-wrap items-center gap-x-2.5 gap-y-2 text-[15px]">
-                      <span className="inline-flex items-center gap-2">
-                        <Folder className="w-4 h-4 text-[#b0b3b8]" />
-                        Software
-                      </span>
-                      <span className="text-[#b0b3b8]">•</span>
-                      <span className="inline-flex items-center gap-2">
-                        <MapPin className="w-4 h-4 text-[#b0b3b8]" />
-                        Kishoreganj, Dhaka, Bangladesh
-                      </span>
-                      <span className="text-[#b0b3b8]">•</span>
-                      <span className="inline-flex items-center gap-2">
-                        <GraduationCap className="w-4 h-4 text-[#b0b3b8]" />
-                        Balia High School
-                      </span>
-                    </div>
+                    {(isOwnProfile ||
+                      user?.address?.addressText ||
+                      user?.city) && (
+                      <div className="flex flex-wrap items-center gap-x-2.5 gap-y-2 text-[15px]">
+                        <span className="inline-flex items-center gap-2">
+                          <Folder className="w-4 h-4 text-[#b0b3b8]" />
+                          Software
+                        </span>
+                        <span className="text-[#b0b3b8]">•</span>
+                        <span className="inline-flex items-center gap-2">
+                          <MapPin className="w-4 h-4 text-[#b0b3b8]" />
+                          {user?.address?.addressText
+                            ? `Lives in ${user.address.addressText}`
+                            : user?.city
+                              ? `Lives in ${user.city}`
+                              : "Add your current city or address"}
+                        </span>
+                        <span className="text-[#b0b3b8]">•</span>
+                        <span className="inline-flex items-center gap-2">
+                          <GraduationCap className="w-4 h-4 text-[#b0b3b8]" />
+                          Balia High School
+                        </span>
+                      </div>
+                    )}
 
                     <button
                       title="Edit Pinned details"
@@ -157,12 +167,20 @@ export default function AboutSectionTab() {
               <div>
                 <h3 className="text-[17px] font-bold mb-4">Personal details</h3>
                 <div className="flex items-center justify-between">
-                  <div className="flex items-center gap-3 text-[15px]">
-                    <MapPin className="w-5 h-5 text-[#b0b3b8]" />
-                    <span>
-                      Lives in <strong>Kishoreganj, Dhaka, Bangladesh</strong>
-                    </span>
-                  </div>
+                  {(isOwnProfile ||
+                    user?.address?.addressText ||
+                    user?.city) && (
+                    <p className="text-xs text-gray-500 flex items-center justify-center sm:justify-start gap-1">
+                      <MapPin className="w-3.5 h-3.5 text-gray-400 shrink-0" />
+                      <span>
+                        {user?.address?.addressText
+                          ? `Lives in ${user.address.addressText}`
+                          : user?.city
+                            ? `Lives in ${user.city}`
+                            : "Add your current city or address"}
+                      </span>
+                    </p>
+                  )}
                   <div className="flex items-center gap-2">
                     <Globe className="w-4 h-4 text-[#b0b3b8]" />
                     <button className="p-2 rounded-full text-[#b0b3b8] hover:bg-[#3a3b3c] hover:text-[#e4e6eb] cursor-pointer">

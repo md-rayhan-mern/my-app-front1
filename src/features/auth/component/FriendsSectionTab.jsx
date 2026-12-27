@@ -1,13 +1,17 @@
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
+import { useSelector, useDispatch } from "react-redux";
+import SerchBox from "../../friends/components/SerchBox.jsx";
+import { Users, MoreHorizontal } from "lucide-react";
 import {
-  Search,
-  MoreHorizontal,
-  User,
-  SquarePen,
-  UserMinus,
-  UserCheck,
-  Star,
-} from "lucide-react";
+  fetchFriendList,
+  searchUsersThunk,
+  clearSearchResults,
+} from "../../friends/friendsSlice.js";
+import {
+  FRIENDSHIP_STATUS,
+  SEARCH_FILTERS,
+} from "../../../constants/socialConstants";
+import FriendCard from "../../friends/components/FriendCard";
 
 // ডেমো ফ্রেন্ডস তালিকা (আপনার স্ক্রিনশটের তথ্য অনুযায়ী)
 const FRIENDS_DATA = [
@@ -70,20 +74,98 @@ const FRIEND_TABS = [
   { id: "followers", label: "Followers" },
   { id: "following", label: "Following" },
 ];
-
+const LIMIT = 12;
 export default function FriendsSectionTab() {
+  const dispatch = useDispatch();
   const [activeTab, setActiveTab] = useState("friends");
   const [searchQuery, setSearchQuery] = useState("");
   const [openMenuId, setOpenMenuId] = useState(null);
+  const {
+    friends,
+    friendsMeta,
+    pendingRequests,
+    pendingMeta,
+    suggestions,
+    suggestionsMeta,
+    searchResults,
+    searchMeta,
+    searchLoading,
+    searchMoreLoading,
+    loading,
+    moreLoading,
+  } = useSelector((state) => state.friendship);
+  // To automatically fetch the friend list and pending requests when the page loads
+  useEffect(() => {
+    dispatch(
+      fetchFriendList({
+        status: FRIENDSHIP_STATUS.ACCEPTED,
+        page: 1,
+        limit: LIMIT,
+      }),
+    );
+  }, [dispatch]);
+  //for button  handler
+  const handleLoadFriends = () => {
+    setActiveTab("all");
+    setSearchQuery("");
+    dispatch(clearSearchResults());
+    dispatch(
+      fetchFriendList({
+        status: FRIENDSHIP_STATUS.ACCEPTED,
+        page: 1,
+        limit: LIMIT,
+      }),
+    );
+  };
+  // Filtering logic
+  const isSearching = searchQuery.trim().length > 0;
+  const getDisplayUsers = () => {
+    if (isSearching) {
+      return {
+        users: searchResults,
+        meta: searchMeta,
+        isMoreLoading: searchMoreLoading,
+      };
+    }
+    return {
+      users: friends,
+      meta: friendsMeta,
+      isMoreLoading: moreLoading,
+    };
+  };
+  const {
+    users: displayUsers,
+    meta: currentMeta,
+    isMoreLoading,
+  } = getDisplayUsers();
+  // সব ট্যাবের জন্য একক "Show More" হ্যান্ডলার
+  const handleShowMore = () => {
+    if (!currentMeta?.hasMore || isMoreLoading) return;
+    const nextPage = (currentMeta.page || 1) + 1;
 
-  // ট্যাব এবং সার্চ কোয়েরি অনুযায়ী ফ্রেন্ড ফিল্টার
-  const filteredFriends = FRIENDS_DATA.filter((friend) => {
-    const matchesTab = friend.category.includes(activeTab);
-    const matchesSearch = friend.name
-      .toLowerCase()
-      .includes(searchQuery.toLowerCase());
-    return matchesTab && matchesSearch;
-  });
+    if (isSearching) {
+      const filter = activeTab === "friends";
+
+      dispatch(
+        searchUsersThunk({
+          query: searchQuery.trim(),
+          filter,
+          page: nextPage,
+          limit: LIMIT,
+        }),
+      );
+    } else {
+      dispatch(
+        fetchFriendList({
+          status: FRIENDSHIP_STATUS.ACCEPTED,
+          page: nextPage,
+          limit: LIMIT,
+        }),
+      );
+    }
+  };
+
+  console.log(displayUsers);
 
   return (
     <div className="min-h-screen  text-[#e4e6eb]  flex justify-center items-start font-sans">
@@ -95,14 +177,17 @@ export default function FriendsSectionTab() {
 
           <div className="flex flex-wrap items-center gap-2 sm:gap-3">
             {/* সার্চ ইনপুট বক্স */}
-            <div className="relative flex-1 sm:flex-initial">
-              <Search className="w-4 h-4 text-[#b0b3b8] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
-              <input
-                type="text"
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
-                placeholder="Search"
-                className="w-full sm:w-52 bg-[#3a3b3c] text-[#e4e6eb] placeholder-[#b0b3b8] text-[15px] pl-10 pr-4 py-1.5 rounded-full focus:outline-none focus:ring-1 focus:ring-[#2d88ff]"
+            <div
+              className={
+                activeTab === "friends"
+                  ? `relative flex-1 sm:flex-initial`
+                  : `hidden`
+              }
+            >
+              <SerchBox
+                searchQuery={searchQuery}
+                setSearchQuery={setSearchQuery}
+                activeTab={activeTab}
               />
             </div>
 
@@ -151,95 +236,53 @@ export default function FriendsSectionTab() {
           })}
         </nav>
 
-        {/* ফ্রেন্ডস গ্রিড (মোবাইলে ১ কলাম, ট্যাবলেট/ডেস্কটপে ২ কলাম) */}
-        {filteredFriends.length > 0 ? (
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-            {filteredFriends.map((friend) => (
-              <div
-                key={friend.id}
-                className="relative flex items-center justify-between p-3 rounded-lg border border-[#3e4042]/70 bg-[#242526] hover:bg-[#3a3b3c]/30 transition-colors"
-              >
-                {/* বামপাশে প্রোফাইল ছবি ও নাম */}
-                <div className="flex items-center gap-3.5 min-w-0">
-                  {friend.avatar ? (
-                    <img
-                      src={friend.avatar}
-                      alt={friend.name}
-                      className="w-20 h-20 rounded-lg object-cover shrink-0 border border-[#3e4042]/50 cursor-pointer"
-                    />
-                  ) : (
-                    /* ছবি না থাকলে স্ক্রিনশটের Shadin Ahmed-এর মতো ডিফল্ট অ্যাভাটার */
-                    <div className="w-20 h-20 rounded-lg bg-[#d8dadf] flex items-end justify-center overflow-hidden shrink-0 cursor-pointer">
-                      <User className="w-16 h-16 text-[#8a8d91] fill-[#8a8d91] translate-y-2" />
-                    </div>
-                  )}
-
-                  <div className="min-w-0">
-                    <h3 className="text-[16px] font-semibold text-[#e4e6eb] hover:underline cursor-pointer truncate">
-                      {friend.name}
-                    </h3>
-                    {friend.mutual && (
-                      <p className="text-[13px] text-[#b0b3b8] mt-0.5 truncate">
-                        {friend.mutual}
-                      </p>
-                    )}
-                  </div>
-                </div>
-
-                {/* ডানপাশের থ্রি-ডট মেনু বাটন */}
-                <div className="relative shrink-0 ml-2">
-                  <button
-                    onClick={() =>
-                      setOpenMenuId(openMenuId === friend.id ? null : friend.id)
+        {/* Friend List Grid */}
+        <div className="p-4 sm:p-6 max-h-[65vh] overflow-y-auto">
+          {/* 3. The list was rendered using `loading` and `displayUsers`. */}
+          {loading || searchLoading ? (
+            <div className="text-center py-12">
+              <p className="text-gray-500 font-medium">Loading...</p>
+            </div>
+          ) : displayUsers?.length === 0 ? (
+            <div className="text-center py-12">
+              <Users className="w-12 h-12 text-gray-300 mx-auto mb-3" />
+              <p className="text-gray-500 font-medium">No results found</p>
+            </div>
+          ) : (
+            <>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                {displayUsers.map((item, index) => (
+                  <FriendCard
+                    key={item.friend?._id || item._id}
+                    item={item}
+                    isNearBottom={
+                      displayUsers.length <= 2 ||
+                      index >= displayUsers.length - 2
                     }
-                    title="Friend options"
-                    className="w-9 h-9 rounded-full hover:bg-[#3a3b3c] text-[#b0b3b8] hover:text-[#e4e6eb] flex items-center justify-center transition-colors cursor-pointer"
-                  >
-                    <MoreHorizontal className="w-5 h-5" />
-                  </button>
-
-                  {/* ড্রপডাউন অপশন মেনু */}
-                  {openMenuId === friend.id && (
-                    <div className="absolute right-0 top-10 w-44 bg-[#242526] border border-[#3e4042] rounded-lg shadow-xl py-1.5 z-20">
-                      <button
-                        onClick={() => setOpenMenuId(null)}
-                        className="w-full px-3 py-2 text-left text-sm text-[#e4e6eb] hover:bg-[#3a3b3c] flex items-center gap-2.5 cursor-pointer"
-                      >
-                        <Star className="w-4 h-4 text-[#b0b3b8]" /> Favorites
-                      </button>
-                      <button
-                        onClick={() => setOpenMenuId(null)}
-                        className="w-full px-3 py-2 text-left text-sm text-[#e4e6eb] hover:bg-[#3a3b3c] flex items-center gap-2.5 cursor-pointer"
-                      >
-                        <UserCheck className="w-4 h-4 text-[#b0b3b8]" /> Edit
-                        Friend List
-                      </button>
-                      <button
-                        onClick={() => setOpenMenuId(null)}
-                        className="w-full px-3 py-2 text-left text-sm text-red-400 hover:bg-[#3a3b3c] flex items-center gap-2.5 cursor-pointer"
-                      >
-                        <UserMinus className="w-4 h-4" /> Unfriend
-                      </button>
-                    </div>
-                  )}
-                </div>
+                  />
+                ))}
               </div>
-            ))}
-          </div>
-        ) : (
-          <div className="py-12 text-center text-[#b0b3b8] text-[15px]">
-            No friends found matching your criteria.
-          </div>
-        )}
-
-        {/* নিচের ডান কোণার ফ্লোটিং এডিট বাটন */}
-        <div className="flex justify-end mt-6">
-          <button
-            title="Manage Friends"
-            className="w-10 h-10 rounded-full bg-[#3a3b3c] hover:bg-[#4e4f50] text-[#e4e6eb] flex items-center justify-center shadow-lg transition-colors cursor-pointer"
-          >
-            <SquarePen className="w-5 h-5" />
-          </button>
+              {/* পেজিনেশনের জন্য Show More বাটন */}
+              {currentMeta?.hasMore && (
+                <div className="mt-6 flex justify-center">
+                  <button
+                    onClick={handleShowMore}
+                    disabled={isMoreLoading}
+                    className="px-6 py-2.5 bg-gray-100 hover:bg-gray-200 disabled:opacity-60 text-gray-800 text-sm font-semibold rounded-lg transition-colors flex items-center gap-2"
+                  >
+                    {isMoreLoading ? (
+                      <>
+                        <Loader2 className="w-4 h-4 animate-spin" />
+                        Loading more...
+                      </>
+                    ) : (
+                      "Show More"
+                    )}
+                  </button>
+                </div>
+              )}
+            </>
+          )}
         </div>
       </div>
     </div>

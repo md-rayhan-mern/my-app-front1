@@ -12,7 +12,7 @@ const SerchBox = ({ searchQuery, setSearchQuery, activeTab }) => {
 
   // ট্যাব অনুযায়ী ফিল্টার নির্ধারণ
   const getSearchFilter = () => {
-    if (activeTab === "all") return SEARCH_FILTERS.FRIENDS;
+    if (activeTab === "friends") return SEARCH_FILTERS.FRIENDS;
     if (activeTab === "suggestions") return SEARCH_FILTERS.NON_FRIENDS;
     return SEARCH_FILTERS.ALL;
   };
@@ -44,11 +44,13 @@ const SerchBox = ({ searchQuery, setSearchQuery, activeTab }) => {
       <input
         type="text"
         placeholder={
-          activeTab === "all" ? "Find your friend..." : "Find new friends..."
+          activeTab === "friends"
+            ? "Find your friend..."
+            : "Find new friends..."
         }
         value={searchQuery}
         onChange={(e) => setSearchQuery(e.target.value)}
-        className="w-full pl-10 pr-9 py-2 bg-gray-100 focus:bg-white text-gray-900 placeholder-gray-500 border border-transparent focus:border-blue-500 rounded-full text-sm outline-none transition-all"
+        className="w-full pl-10 pr-9 py-2  focus:bg-white/80 text-gray-900 placeholder-gray-500 border border-transparent focus:border-blue-500 rounded-full text-sm outline-none transition-all"
       />
 
       {/* ডানপাশে লোডিং স্পিনার অথবা ক্লিয়ার (X) বাটন */}

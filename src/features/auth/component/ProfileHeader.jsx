@@ -70,22 +70,32 @@ const ProfileHeader = ({
         );
       case "about":
         return (
-          <AboutSectionTab userId={targetUserId} isOwnProfile={isOwnProfile} />
+          <AboutSectionTab
+            user={user}
+            userId={targetUserId}
+            isOwnProfile={isOwnProfile}
+          />
         );
       case "media":
         return (
           <ProfileTabParentContent
+            user={user}
             userId={targetUserId}
             isOwnProfile={isOwnProfile}
           />
         );
       case "photos":
         return (
-          <PhotosSectionTab userId={targetUserId} isOwnProfile={isOwnProfile} />
+          <PhotosSectionTab
+            user={user}
+            userId={targetUserId}
+            isOwnProfile={isOwnProfile}
+          />
         );
       case "friends":
         return (
           <FriendsSectionTab
+            user={user}
             userId={targetUserId}
             isOwnProfile={isOwnProfile}
           />

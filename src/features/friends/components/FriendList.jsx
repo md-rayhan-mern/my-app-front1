@@ -16,7 +16,7 @@ import {
 const LIMIT = 12;
 const FriendList = () => {
   const dispatch = useDispatch();
-  const [activeTab, setActiveTab] = useState("all");
+  const [activeTab, setActiveTab] = useState("friends");
   const [searchQuery, setSearchQuery] = useState("");
 
   const {
@@ -33,7 +33,7 @@ const FriendList = () => {
     loading,
     moreLoading,
   } = useSelector((state) => state.friendship);
-  //console.log(friends);
+  //console.log(friendsMeta);
   // console.log(friendsMeta?.total);
 
   // To automatically fetch the friend list and pending requests when the page loads
@@ -58,7 +58,7 @@ const FriendList = () => {
   // console.log(requestsCount);
 
   const handleLoadFriends = () => {
-    setActiveTab("all");
+    setActiveTab("friends");
     setSearchQuery("");
     dispatch(clearSearchResults());
     dispatch(
@@ -133,7 +133,7 @@ const FriendList = () => {
 
     if (isSearching) {
       const filter =
-        activeTab === "all"
+        activeTab === "friends"
           ? SEARCH_FILTERS.FRIENDS
           : activeTab === "suggestions"
             ? SEARCH_FILTERS.NON_FRIENDS
@@ -169,7 +169,7 @@ const FriendList = () => {
 
   return (
     <div className="rounded-none md:rounded-2xl bg-gray-100 py-4 px-0 md:px-6 lg:px-8">
-      <div className="max-w-4xl mx-auto bg-white rounded-xl shadow-sm border border-gray-200 ">
+      <div className="max-w-4xl mx-auto bg-white rounded-none md:rounded-xl shadow-sm border border-gray-200 ">
         {/* Header and search bar */}
         <div className="p-4 sm:p-6 border-b border-gray-200">
           <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
@@ -195,7 +195,7 @@ const FriendList = () => {
             <button
               onClick={() => handleLoadFriends()}
               className={`px-4 py-2 rounded-full text-sm font-semibold whitespace-nowrap ${
-                activeTab === "all"
+                activeTab === "friends"
                   ? "bg-blue-100 text-blue-700"
                   : "bg-gray-100 text-gray-700 hover:bg-gray-200"
               }`}

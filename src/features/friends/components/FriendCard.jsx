@@ -81,7 +81,7 @@ const FriendCard = ({ item, isNearBottom = false }) => {
     dispatch(acceptFriendRequest(targetUserId));
   };
   return (
-    <div className="flex items-center justify-between p-2.5 rounded-xl border border-gray-200 hover:shadow-md transition-shadow bg-white">
+    <div className="flex items-center justify-between p-2.5 rounded-xl border border-gray-200 hover:shadow-md transition-shadow bg-white z-50">
       {/* Left side: Profile picture and name */}
       <div className="flex items-center gap-2.5 min-w-0">
         <div className="relative flex-shrink-0">
@@ -94,20 +94,19 @@ const FriendCard = ({ item, isNearBottom = false }) => {
             }}
             className="w-12 h-12 sm:w-14 sm:h-14 rounded-full object-cover border border-gray-100"
           />
-          {userData?.isOnline && (
+          {true && (
             <span className="absolute bottom-1 right-1 w-3 h-3 bg-green-500 border-2 border-white rounded-full"></span>
           )}
         </div>
 
-        <div className="min-w-0">
+        <div className="min-w-0 flex-1 text-left">
           <h3 className="text-gray-900 text-sm font-semibold truncate hover:underline cursor-pointer">
             {userData?.name}
           </h3>
-          <p className="text-xs text-gray-500 mt-0.5 truncate inline pr-2">
-            {`${userData?.friendsCount || 0} friends`}
-          </p>
-          <p className="text-xs text-gray-500 mt-0.5 truncate inline">
-            {`${userData?.mutualFriendsCount || 0} Mutual friends`}
+          <p className="text-xs text-gray-500 mt-0.5 truncate">
+            {userData?.mutualFriendsCount > 0
+              ? `${userData.mutualFriendsCount} mutual friends`
+              : `${userData?.friendsCount || 0} friends`}
           </p>
 
           {/* Mobile View Action Button */}
