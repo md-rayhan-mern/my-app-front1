@@ -13,7 +13,7 @@ import {
   FRIENDSHIP_STATUS,
   SEARCH_FILTERS,
 } from "../../../constants/socialConstants.js";
-const LIMIT = 12;
+const LIMIT = 2;
 const FriendList = () => {
   const dispatch = useDispatch();
   const [activeTab, setActiveTab] = useState("friends");
@@ -52,13 +52,7 @@ const FriendList = () => {
         limit: LIMIT,
       }),
     );
-    dispatch(
-      fetchFriendSuggestions({
-        status: FRIENDSHIP_STATUS.PENDING,
-        page: 1,
-        limit: LIMIT,
-      }),
-    );
+    dispatch(fetchFriendSuggestions({ page: 1, limit: LIMIT }));
   }, [dispatch]);
 
   // const requestsCount = friends.filter((u) => u.status === "request").length;
@@ -186,7 +180,8 @@ const FriendList = () => {
                 Friends
               </h1>
               <p className="text-sm text-gray-500 mt-0.5 whitespace-nowrap">
-                {friendsMeta?.total ?? friends?.length} Friends are connected.
+                {friendsMeta?.total || friends?.length || 0} Friends are
+                connected.
               </p>
             </div>
             {/*  1. Props were passed to the SearchBox */}
@@ -207,7 +202,7 @@ const FriendList = () => {
                   : "bg-gray-100 text-gray-700 hover:bg-gray-200"
               }`}
             >
-              All friends ({friendsMeta?.total ?? friends?.length})
+              All friends ({friendsMeta?.total || friends?.length || 0})
             </button>
 
             <button
@@ -219,9 +214,9 @@ const FriendList = () => {
               }`}
             >
               Friend Request
-              {(pendingMeta?.total || pendingRequests?.length) > 0 && (
+              {(pendingMeta?.total || pendingRequests?.length || 0) > 0 && (
                 <span className="bg-red-500 text-white text-xs px-2 py-0.5 rounded-full">
-                  {pendingMeta?.total ?? pendingRequests?.length}
+                  {pendingMeta?.total || pendingRequests?.length || 0}
                 </span>
               )}
             </button>
@@ -235,9 +230,9 @@ const FriendList = () => {
               }`}
             >
               Suggestions
-              {(suggestionsMeta?.total || suggestions?.length) > 0 && (
+              {(suggestionsMeta?.total || suggestions?.length || 0) > 0 && (
                 <span className="bg-red-500 text-white text-xs px-2 py-0.5 rounded-full">
-                  {suggestionsMeta?.total ?? suggestions?.length}
+                  {suggestionsMeta?.total || suggestions?.length || 0}
                 </span>
               )}
             </button>
@@ -245,7 +240,7 @@ const FriendList = () => {
         </div>
 
         {/* Friend List Grid */}
-        <div className="p-4 sm:p-6 max-h-[65vh] overflow-y-auto">
+        <div className="p-4 sm:p-6 min-h-[160px] max-h-[65vh] overflow-y-auto">
           {/* 3. The list was rendered using `loading` and `displayUsers`. */}
           {loading || searchLoading ? (
             <div className="text-center py-12">
@@ -264,7 +259,7 @@ const FriendList = () => {
                     key={item.friend?._id || item._id}
                     item={item}
                     isNearBottom={
-                      displayUsers.length <= 2 ||
+                      displayUsers.length > 2 &&
                       index >= displayUsers.length - 2
                     }
                   />

@@ -65,18 +65,6 @@ export const MediaUploadModal = ({ isOpen, onClose, uploadType }) => {
     };
   }, [previewUrl]);
 
-  // ৩. সার্ভার থেকে আসা message বা error টোস্ট হিসেবে দেখানো
-  useEffect(() => {
-    if (message && isOpen) {
-      toast.success(message);
-      dispatch(clearAuthStatus());
-      handleClose(); // আপলোড সফল হলে পপআপ বন্ধ হয়ে যাবে
-    }
-    if (error && isOpen) {
-      toast.error(error);
-      dispatch(clearAuthStatus());
-    }
-  }, [message, error, isOpen, dispatch]);
   // কম্পোনেন্ট আনমাউন্ট হলে টাইমারটি মুছে ফেলা (১০০% মেমোরি সেফ)
   useEffect(() => {
     return () => {
@@ -85,6 +73,26 @@ export const MediaUploadModal = ({ isOpen, onClose, uploadType }) => {
       }
     };
   }, []);
+
+  // ✅ ৩. মোডাল ওপেন হওয়ার সাথে সাথে আগের জমে থাকা পুরনো message/error মুছে ফেলা (সবার আগে চলবে)
+  useEffect(() => {
+    if (isOpen) {
+      dispatch(clearAuthStatus());
+    }
+  }, [isOpen, dispatch]);
+
+  // ✅ ৪. শুধুমাত্র এই মোডাল খোলা থাকা অবস্থায় নতুন message বা error এলে টোস্ট দেখানো
+  useEffect(() => {
+    if (message && isOpen) {
+      toast.success(message);
+      dispatch(clearAuthStatus());
+      handleClose();
+    }
+    if (error && isOpen) {
+      toast.error(error);
+      dispatch(clearAuthStatus());
+    }
+  }, [message, error, isOpen, dispatch]);
   // ৪. পপআপ বন্ধ ও স্টেট রিসেট করার ফাংশন
   const handleClose = () => {
     if (mediaLoading || isClosing) return; // আপলোড চলাকালীন বন্ধ হবে না
