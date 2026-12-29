@@ -46,10 +46,10 @@ export const createNewPost = createAsyncThunk(
 //initialState
 const initialState = {
   items: [],
+  isSubmitting: false,
   nextCursor: null,
   hasMore: true,
   loading: false,
-  creating: false,
   error: null,
 };
 //postSlice
@@ -62,6 +62,17 @@ const postSlice = createSlice({
       state.items = [];
       state.nextCursor = null;
       state.hasMore = true;
+    },
+    // <-- ২. নতুন যোগ করুন: এরর ক্লিয়ার করার জন্য
+    clearPostError: (state) => {
+      state.error = null;
+    },
+    // <-- ৩. নতুন যোগ করুন: সকেটে রিয়েল-টাইম নতুন পোস্ট ফিডে যোগ করার জন্য
+    addRealTimePost: (state, action) => {
+      const exists = state.items.some((p) => p._id === action.payload._id);
+      if (!exists) {
+        state.items.unshift(action.payload);
+      }
     },
   },
   extraReducers: (builder) => {
@@ -102,18 +113,19 @@ const postSlice = createSlice({
       })
       // নতুন পোস্ট তৈরির স্টেট
       .addCase(createNewPost.pending, (state) => {
+        state.isSubmitting = true;
         state.creating = true;
       })
       .addCase(createNewPost.fulfilled, (state, action) => {
-        state.creating = false;
+        state.isSubmitting = false;
         // নতুন পোস্টটি ফিডের একদম উপরে যুক্ত করা
         state.items.unshift(action.payload);
       })
       .addCase(createNewPost.rejected, (state, action) => {
-        state.creating = false;
+        state.isSubmitting = false;
         state.error = action.payload || action.error?.message;
       });
   },
 });
-export const { resetFeed } = postSlice.actions;
+export const { resetFeed, clearPostError, addRealTimePost } = postSlice.actions;
 export default postSlice.reducer;

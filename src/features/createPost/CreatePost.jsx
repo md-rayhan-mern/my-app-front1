@@ -13,7 +13,11 @@ import {
 } from "lucide-react";
 import toast from "react-hot-toast";
 import { useDispatch, useSelector } from "react-redux";
-import { createNewPost } from "./createPostSlice.js";
+import {
+  createNewPost,
+  addRealTimePost,
+  clearPostError,
+} from "../feed/feedSlice";
 
 const CreatePost = ({ currentUser, onSuccess, isModal = false }) => {
   // Form states (according to your schema)
@@ -23,7 +27,7 @@ const CreatePost = ({ currentUser, onSuccess, isModal = false }) => {
   const [showPrivacyMenu, setShowPrivacyMenu] = useState(false);
 
   const dispatch = useDispatch();
-  const { isSubmitting } = useSelector((state) => state.createPost);
+  const { isSubmitting } = useSelector((state) => state.posts);
   const { user } = useSelector((state) => state.auth);
 
   //console.log(isSubmitting);

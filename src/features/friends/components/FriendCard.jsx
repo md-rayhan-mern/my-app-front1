@@ -30,7 +30,6 @@ const FriendCard = ({ item, isNearBottom = false }) => {
   const menuRef = useRef(null);
   // 1. Data normalization (will support both 'friend' objects and direct 'user' objects)
   const userData = item?.friend ? item.friend : item;
-  console.log(userData);
 
   const targetUserId = userData?._id;
   // এই নির্দিষ্ট কার্ডটির কোনো অ্যাকশন চলছে কি না তা চেক করা

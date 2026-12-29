@@ -1,9 +1,12 @@
+import { useRef } from "react";
 import { Globe, Users, Lock } from "lucide-react";
 import Like from "./Like";
 import Comment from "./Comment";
 import Share from "./Share";
+import CommentSection from "./CommentSection";
 
 const PostCard = ({ post, innerRef }) => {
+  const commentInputRef = useRef(null);
   // প্রাইভেসি অনুযায়ী আইকন রিটার্ন করার ছোট হেল্পার
   const renderPrivacyIcon = (privacy) => {
     if (privacy === "public") return <Globe className="w-3.5 h-3.5" />;
@@ -123,10 +126,15 @@ const PostCard = ({ post, innerRef }) => {
         {/* Like */}
         <Like post={post} />
         {/* Comment */}
-        <Comment post={post} />
+        <Comment
+          post={post}
+          onFocusComment={() => commentInputRef.current?.focus()}
+        />
         {/* Share */}
         <Share post={post} />
       </div>
+      {/* ৫. প্রিভিউ কমেন্ট, রিপ্লাই ও ৬ ধরনের রিঅ্যাকশন সেকশন */}
+      <CommentSection post={post} inputRef={commentInputRef} />
     </article>
   );
 };
