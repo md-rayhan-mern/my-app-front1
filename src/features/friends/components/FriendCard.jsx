@@ -30,6 +30,7 @@ const FriendCard = ({ item, isNearBottom = false }) => {
   const menuRef = useRef(null);
   // 1. Data normalization (will support both 'friend' objects and direct 'user' objects)
   const userData = item?.friend ? item.friend : item;
+  console.log(userData);
 
   const targetUserId = userData?._id;
   // এই নির্দিষ্ট কার্ডটির কোনো অ্যাকশন চলছে কি না তা চেক করা
@@ -98,22 +99,52 @@ const FriendCard = ({ item, isNearBottom = false }) => {
               e.target.onerror = null;
               e.target.src = "/default-avatar.png";
             }}
-            className="w-12 h-12 sm:w-14 sm:h-14 rounded-full object-cover border border-gray-100"
+            className="w-10 h-10 sm:w-11 sm:h-11 rounded-full object-cover border border-gray-100"
           />
-          {true && (
-            <span className="absolute bottom-1 right-1 w-3 h-3 bg-green-500 border-2 border-white rounded-full"></span>
+          {userData?.isOnline && (
+            <span className="absolute bottom-0.5 right-0.5 w-2.5 h-2.5 bg-green-500 border-2 border-white rounded-full"></span>
           )}
         </div>
 
+        {/* Name */}
         <div className="min-w-0 flex-1 text-left">
           <h3 className="text-gray-900 text-sm font-semibold truncate hover:underline cursor-pointer">
             {userData?.name}
           </h3>
-          <p className="text-xs text-gray-500 mt-0.5 truncate">
-            {userData?.mutualFriendsCount > 0
-              ? `${userData.mutualFriendsCount} mutual friends`
-              : `${userData?.friendsCount || 0} friends`}
-          </p>
+
+          {/* Extra friends or mutualFriends show */}
+          {/* Extra friends or mutualFriends show */}
+          {userData?.mutualFriendsCount > 0 ? (
+            <div
+              className="flex items-center gap-1.5 mt-0.5"
+              title={userData?.mutualFriends?.map((mf) => mf.name).join(", ")}
+            >
+              {/* মিউচুয়াল ফ্রেন্ডদের সর্বোচ্চ ৩টি ছোট ছবি */}
+              {userData?.mutualFriends?.length > 0 && (
+                <div className="flex -space-x-1.5 overflow-hidden flex-shrink-0">
+                  {userData.mutualFriends.slice(0, 3).map((mf) => (
+                    <img
+                      key={mf._id}
+                      src={mf.profilePic || "/default-avatar.png"}
+                      alt={mf.name}
+                      onError={(e) => {
+                        e.target.onerror = null;
+                        e.target.src = "/default-avatar.png";
+                      }}
+                      className="w-4 h-4 rounded-full object-cover ring-1 ring-white"
+                    />
+                  ))}
+                </div>
+              )}
+              <p className="text-xs text-gray-500 truncate">
+                {userData.mutualFriendsCount} mutual friends
+              </p>
+            </div>
+          ) : (
+            <p className="text-xs text-gray-500 mt-0.5 truncate">
+              {userData?.friendsCount || 0} friends
+            </p>
+          )}
 
           {/* Mobile View Action Button */}
           <div className="flex items-center gap-1.5 mt-1.5 sm:hidden">

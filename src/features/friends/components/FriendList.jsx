@@ -13,7 +13,7 @@ import {
   FRIENDSHIP_STATUS,
   SEARCH_FILTERS,
 } from "../../../constants/socialConstants.js";
-const LIMIT = 2;
+const LIMIT = 12;
 const FriendList = () => {
   const dispatch = useDispatch();
   const [activeTab, setActiveTab] = useState("friends");

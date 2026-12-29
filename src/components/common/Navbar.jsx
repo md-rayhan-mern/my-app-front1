@@ -549,14 +549,20 @@ const Navbar = () => {
                           </div>
                         </div>
 
-                        <Link
+                        <NavLink
                           to="/profile"
                           onClick={() => setIsThreeDotOpen(false)}
-                          className="flex items-center space-x-3 px-4 py-2.5 text-sm text-slate-300 hover:bg-slate-800 hover:text-cyan-400 transition-colors"
+                          className={({ isActive }) =>
+                            `flex items-center space-x-2.5 rounded-xl px-4 py-2.5 text-sm transition-colors ${
+                              isActive
+                                ? "bg-slate-800 text-cyan-400 font-medium"
+                                : "text-slate-300 hover:bg-slate-800 hover:text-cyan-400"
+                            }`
+                          }
                         >
                           <User className="h-4 w-4" />
                           <span>Profile</span>
-                        </Link>
+                        </NavLink>
 
                         <Link
                           to="/dashboard"
