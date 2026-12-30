@@ -17,8 +17,8 @@ const Feed = () => {
     loading, // লোডিং অবস্থা
     error, // কোনো এরর আসলে তার মেসেজ
   } = useSelector((state) => state.posts);
-  console.log(user);
-  console.log(posts[0]);
+  // console.log(user);
+  // console.log(posts[0]);
   // console.log(posts);
 
   // ২. প্রথমবার কম্পোনেন্ট লোড হলে প্রথম ১০টি পোস্ট নিয়ে আসা

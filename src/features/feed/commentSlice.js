@@ -15,11 +15,12 @@ export const fetchComments = createAsyncThunk(
       const response = await Api.get(`${COMMENTS_URI}/${postId}`, {
         params: { parentCommentId, page, limit },
       });
+      const result = response.data?.data || response.data;
       return {
         postId,
         parentCommentId,
         page,
-        ...response.data, // { comments, pagination }
+        ...result, // { comments, pagination }
       };
     } catch (error) {
       return rejectWithValue(
@@ -42,7 +43,7 @@ export const addComment = createAsyncThunk(
       return {
         postId,
         parentCommentId,
-        comment: response.data,
+        comment: response.data?.data || response.data,
       };
     } catch (error) {
       return rejectWithValue(
