@@ -7,6 +7,7 @@ import Share from "./Share";
 import CommentSection from "./CommentSection";
 
 const PostCard = ({ post, innerRef }) => {
+  console.log(post);
   const commentInputRef = useRef(null);
   const [isModalOpen, setIsModalOpen] = useState(false);
   // প্রাইভেসি অনুযায়ী আইকন রিটার্ন করার ছোট হেল্পার

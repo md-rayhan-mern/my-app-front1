@@ -87,7 +87,9 @@ const CommentSection = ({ post, inputRef, onOpenModal }) => {
       setIsCommentsCollapsed(false);
     } catch (err) {
       // ৩. API ফেইল করলে লেখাটি ইনপুট বক্সেই থেকে যাবে
-      toast.error(err?.message || "কমেন্ট যোগ করা যায়নি!");
+      toast.error(
+        typeof err === "string" ? err : err?.message || "কমেন্ট যোগ করা যায়নি!",
+      );
     }
   };
 
