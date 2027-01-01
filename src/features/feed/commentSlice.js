@@ -69,6 +69,8 @@ const commentSlice = createSlice({
     // পোস্ট কার্ডের প্রিভিউ কমেন্টগুলো (latestComments) স্লাইসে সিঙ্ক করার জন্য
     seedPreviewComments: (state, action) => {
       const { postId, comments = [] } = action.payload;
+      console.log(comments);
+
       if (!state.byPost[postId]) {
         state.byPost[postId] = {
           items: comments,
