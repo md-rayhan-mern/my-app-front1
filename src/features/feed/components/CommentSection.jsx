@@ -226,7 +226,9 @@ const CommentSection = ({ post, inputRef }) => {
         <div className="space-y-2.5">
           {commentsList.map((comment) => {
             const replyGroup = repliesByComment[comment._id];
-            const loadedReplies = replyGroup?.items || [];
+            const loadedReplies = (replyGroup?.items || []).filter(
+              (r) => r.parentCommentId === comment._id,
+            );
             const remainingReplies =
               (comment.repliesCount || 0) - loadedReplies.length;
 
