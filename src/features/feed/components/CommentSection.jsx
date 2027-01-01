@@ -72,15 +72,23 @@ const CommentSection = ({ post, inputRef, onOpenModal }) => {
       return;
     }
 
-    await dispatch(
-      addComment({
-        postId: post._id,
-        content: cleanText,
-        parentCommentId: null,
-      }),
-    );
-    setCommentText("");
-    setIsCommentsCollapsed(false);
+    try {
+      // ১. সার্ভার রেসপন্স আসা পর্যন্ত অপেক্ষা করবে (এই সময়ে লোডিং স্পিনার ঘুরবে)
+      await dispatch(
+        addComment({
+          postId: post._id,
+          content: cleanText,
+          parentCommentId: null,
+        }),
+      ).unwrap();
+
+      // ২. শুধুমাত্র সফল হলেই ইনপুট খালি হবে ও কমেন্ট সেকশন ওপেন থাকবে
+      setCommentText("");
+      setIsCommentsCollapsed(false);
+    } catch (err) {
+      // ৩. API ফেইল করলে লেখাটি ইনপুট বক্সেই থেকে যাবে
+      toast.error(err?.message || "কমেন্ট যোগ করা যায়নি!");
+    }
   };
 
   // রিপ্লাই বাটনে ক্লিক করলে (মূল কমেন্ট বা রিপ্লাইয়ের রিপ্লাই—দুটোর জন্যই কাজ করবে)
@@ -113,19 +121,29 @@ const CommentSection = ({ post, inputRef, onOpenModal }) => {
     const cleanText = replyText.trim();
     if (!cleanText || !replyingTo) return;
 
-    await dispatch(
-      addComment({
-        postId: post._id,
-        content: cleanText,
-        parentCommentId: replyingTo.mainCommentId,
-      }),
-    );
-    setReplyText("");
-    setReplyingTo(null);
-    setCollapsedReplies((prev) => ({
-      ...prev,
-      [replyingTo.mainCommentId]: false,
-    }));
+    try {
+      // ১. সার্ভার রেসপন্স আসা পর্যন্ত অপেক্ষা করবে (এই সময়ে আপনার লোডিং স্পিনার ঘুরবে)
+      await dispatch(
+        addComment({
+          postId: post._id,
+          content: cleanText,
+          parentCommentId: replyingTo.mainCommentId,
+        }),
+      ).unwrap();
+
+      // ২. শুধুমাত্র সফল হলেই ইনপুট খালি হবে ও রিপ্লাই বক্স বন্ধ হবে
+      setReplyText("");
+      setReplyingTo(null);
+      setCollapsedReplies((prev) => ({
+        ...prev,
+        [replyingTo.mainCommentId]: false,
+      }));
+    } catch (err) {
+      // ৩. API এরর দিলে লেখাটি ইনপুট বক্সেই থেকে যাবে, ইউজার আবার চেষ্টা করতে পারবে
+      toast.error(
+        typeof err === "string" ? err : err?.message || "রিপ্লাই পাঠানো যায়নি!",
+      );
+    }
   };
 
   // আরো কমেন্ট লোড করা ("View more comments")

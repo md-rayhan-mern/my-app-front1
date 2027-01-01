@@ -21,6 +21,7 @@ const PostModal = ({ postId, isOpen, onClose }) => {
   );
   // স্মুথ ক্লোজ হ্যান্ডলার ফাংশন (আগে অ্যানিমেশন চলবে, তারপর মডাল বন্ধ হবে)
   const handleSmoothClose = () => {
+    if (isClosing) return;
     setIsClosing(true);
     setTimeout(() => {
       setIsClosing(false);
@@ -45,7 +46,7 @@ const PostModal = ({ postId, isOpen, onClose }) => {
     }
 
     const handleKeyDown = (e) => {
-      if (e.key === "Escape") onClose();
+      if (e.key === "Escape") handleSmoothClose();
     };
     window.addEventListener("keydown", handleKeyDown);
 
@@ -74,13 +75,15 @@ const PostModal = ({ postId, isOpen, onClose }) => {
 
   return (
     <div
-      onClick={onClose}
+      onClick={handleSmoothClose}
       className="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-0 sm:p-4"
     >
       {/* মডাল কার্ড (মোবাইলে ফুল স্ক্রিন, ডেস্কটপে মাঝখানে সুন্দর বক্স) */}
       <div
         onClick={(e) => e.stopPropagation()}
-        className="animate-modal-pop bg-white w-full h-full sm:h-auto sm:max-h-[90vh] sm:max-w-2xl sm:rounded-2xl shadow-2xl flex flex-col overflow-hidden animate-in fade-in zoom-in-95 duration-150"
+        className={`bg-white w-full h-full sm:h-auto sm:max-h-[90vh] sm:max-w-2xl sm:rounded-2xl shadow-2xl flex flex-col overflow-hidden ${
+          isClosing ? "animate-modal-close" : "animate-modal-pop"
+        }`}
       >
         {/* ১. ফিক্সড টপ হেডার (পোস্টদাতার নাম ও ক্লোজ বাটন) */}
         <div className="flex items-center justify-between px-4 py-3 border-b border-gray-200 bg-white flex-shrink-0">
@@ -90,7 +93,7 @@ const PostModal = ({ postId, isOpen, onClose }) => {
           </h3>
           <button
             type="button"
-            onClick={onClose}
+            onClick={handleSmoothClose}
             className="p-1.5 rounded-full bg-gray-100 hover:bg-gray-200 text-gray-700 transition-colors cursor-pointer"
             title="Close"
           >
