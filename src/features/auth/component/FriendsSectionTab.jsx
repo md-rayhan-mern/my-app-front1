@@ -1,13 +1,12 @@
 import React, { useState, useEffect } from "react";
-import { Link, NavLink } from "react-router";
 import { useSelector, useDispatch } from "react-redux";
-import SerchBox from "../../friends/components/SerchBox.jsx";
-import { Users, MoreHorizontal } from "lucide-react";
+import SerchBox from "../../friends/components/SerchBox";
+import { Users, MoreHorizontal, Loader2 } from "lucide-react";
 import {
   fetchFriendList,
   searchUsersThunk,
   clearSearchResults,
-} from "../../friends/friendsSlice.js";
+} from "../../friends/friendsSlice";
 import {
   FRIENDSHIP_STATUS,
   SEARCH_FILTERS,
@@ -43,7 +42,6 @@ export default function FriendsSectionTab() {
     loading,
     moreLoading,
   } = useSelector((state) => state.friendship);
-  console.log(pendingRequests);
 
   // To automatically fetch the friend list and pending requests when the page loads
   useEffect(() => {
@@ -102,7 +100,8 @@ export default function FriendsSectionTab() {
     const nextPage = (currentMeta.page || 1) + 1;
 
     if (isSearching) {
-      const filter = activeTab === "friends";
+      const filter =
+        activeTab === "friends" ? SEARCH_FILTERS.FRIENDS : SEARCH_FILTERS.ALL;
 
       dispatch(
         searchUsersThunk({
@@ -149,26 +148,35 @@ export default function FriendsSectionTab() {
               />
             </div>
 
-            <NavLink
-              onClick={() => setActiveTab(null)}
-              className={({ isActive }) =>
-                isActive
-                  ? "text-blue-500 border-b-2 border-blue-500 font-semibold pb-2"
-                  : "text-[#2d88ff] hover:bg-[#2d88ff]/10 font-semibold text-[15px] px-2.5 py-1.5 rounded-md transition-colors whitespace-nowrap cursor-pointer"
-              }
+            <button
+              type="button"
+              onClick={() => {
+                setActiveTab("requests");
+                setSearchQuery("");
+              }}
+              className={`font-semibold text-[15px] px-2.5 py-1.5 rounded-md transition-colors whitespace-nowrap cursor-pointer ${
+                activeTab === "requests"
+                  ? "text-blue-500 bg-[#2d88ff]/15"
+                  : "text-[#2d88ff] hover:bg-[#2d88ff]/10"
+              }`}
             >
               Friend requests
-            </NavLink>
+            </button>
 
-            <NavLink
-              className={({ isActive }) =>
-                isActive
-                  ? "text-blue-500 border-b-2 border-blue-500 font-semibold pb-2"
-                  : "text-[#2d88ff] hover:bg-[#2d88ff]/10 font-semibold text-[15px] px-2.5 py-1.5 rounded-md transition-colors whitespace-nowrap cursor-pointer"
-              }
+            <button
+              type="button"
+              onClick={() => {
+                setActiveTab("suggestions");
+                setSearchQuery("");
+              }}
+              className={`font-semibold text-[15px] px-2.5 py-1.5 rounded-md transition-colors whitespace-nowrap cursor-pointer ${
+                activeTab === "suggestions"
+                  ? "text-blue-500 bg-[#2d88ff]/15"
+                  : "text-[#2d88ff] hover:bg-[#2d88ff]/10"
+              }`}
             >
               Find friends
-            </NavLink>
+            </button>
 
             <button
               title="More options"

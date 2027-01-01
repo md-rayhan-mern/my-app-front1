@@ -48,9 +48,9 @@ const ProfileHeader = ({
       }
     };
 
-    // if (targetUserId) {
-    //   // fetchHeaderInfo();
-    // }
+    if (targetUserId) {
+      // fetchHeaderInfo();
+    }
   }, [targetUserId, isOwnProfile]);
   // বাইরে ক্লিক করলে ড্রপডাউন মেনু বন্ধ করা
   useEffect(() => {
