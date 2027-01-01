@@ -69,7 +69,6 @@ const commentSlice = createSlice({
     // পোস্ট কার্ডের প্রিভিউ কমেন্টগুলো (latestComments) স্লাইসে সিঙ্ক করার জন্য
     seedPreviewComments: (state, action) => {
       const { postId, comments = [] } = action.payload;
-      console.log(comments);
 
       if (!state.byPost[postId]) {
         state.byPost[postId] = {
@@ -114,7 +113,6 @@ const commentSlice = createSlice({
           comments = [],
           pagination,
         } = action.payload;
-
         const targetMap = parentCommentId
           ? state.repliesByComment
           : state.byPost;
@@ -124,7 +122,9 @@ const commentSlice = createSlice({
         if (!target) return;
 
         if (page === 1) {
-          target.items = comments;
+          if (comments.length > 0) {
+            target.items = comments;
+          }
         } else {
           const existingIds = new Set(target.items.map((c) => c._id));
           target.items.push(...comments.filter((c) => !existingIds.has(c._id)));

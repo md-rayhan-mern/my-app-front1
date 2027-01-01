@@ -17,6 +17,9 @@ const CommentSection = ({ post, inputRef }) => {
   const { byPost, repliesByComment, submittingKey } = useSelector(
     (state) => state.comments,
   );
+  //console.log(byPost);
+  // console.log(repliesByComment);
+  // console.log(submittingKey);
 
   const [commentText, setCommentText] = useState("");
   // রিপ্লাই স্টেট: { mainCommentId: মূল কমেন্টের ID, replyToName: যাকে রিপ্লাই দিচ্ছেন তার নাম }
@@ -24,7 +27,12 @@ const CommentSection = ({ post, inputRef }) => {
   const [replyText, setReplyText] = useState("");
 
   const postCommentGroup = byPost[post._id];
-  const commentsList = postCommentGroup?.items || post.latestComments || [];
+  const commentsList =
+    postCommentGroup?.items?.length > 0
+      ? postCommentGroup.items
+      : post.latestComments || [];
+
+  console.log(commentsList);
   const isCommentsLoading = postCommentGroup?.loading || false;
   const isExpanded = postCommentGroup?.isExpanded || false;
   const hasMoreComments = isExpanded
