@@ -15,19 +15,23 @@ export const fetchComments = createAsyncThunk(
       const response = await Api.get(`${COMMENTS_URI}/${postId}`, {
         params: { parentCommentId, page, limit },
       });
-      const rawData = response.data?.data || response.data;
+      // ApiRequest.js ইতিমধ্যেই response.data দেয়, তাই আসল ডেটা response.data-এর ভেতর থাকে
+      const rawData = response?.data !== undefined ? response.data : response;
+
+      // Render-এ পুরনো কোড (Array) বা নতুন কোড ({ comments, pagination })—উভয়ই সাপোর্ট করবে
       const comments = Array.isArray(rawData)
         ? rawData
         : rawData?.comments || [];
       const pagination = Array.isArray(rawData)
         ? { hasMore: false }
         : rawData?.pagination || {};
+
       return {
         postId,
         parentCommentId,
         page,
         comments,
-        pagination, // { comments, pagination }
+        pagination,
       };
     } catch (error) {
       return rejectWithValue(
@@ -47,10 +51,12 @@ export const addComment = createAsyncThunk(
         content,
         parentCommentId,
       });
+      const commentData =
+        response?.data !== undefined ? response.data : response;
       return {
         postId,
         parentCommentId,
-        comment: response.data?.data || response.data,
+        comment: commentData,
       };
     } catch (error) {
       return rejectWithValue(
