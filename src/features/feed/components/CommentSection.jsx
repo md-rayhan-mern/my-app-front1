@@ -1,7 +1,7 @@
 import { useState, useEffect } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { useNavigate } from "react-router";
-import { Send, Loader2, CornerDownRight } from "lucide-react";
+import { Send, Loader2, CornerDownRight, ChevronUp } from "lucide-react";
 import {
   fetchComments,
   addComment,
@@ -9,7 +9,7 @@ import {
 } from "../commentSlice";
 import CommentReactionButton from "./CommentReactionButton";
 
-const CommentSection = ({ post, inputRef }) => {
+const CommentSection = ({ post, inputRef, onOpenModal }) => {
   const dispatch = useDispatch();
   const navigate = useNavigate();
 
@@ -25,16 +25,26 @@ const CommentSection = ({ post, inputRef }) => {
   // রিপ্লাই স্টেট: { mainCommentId: মূল কমেন্টের ID, replyToName: যাকে রিপ্লাই দিচ্ছেন তার নাম }
   const [replyingTo, setReplyingTo] = useState(null);
   const [replyText, setReplyText] = useState("");
+  // ================= নতুন যোগ করুন: কমেন্ট ও রিপ্লাই লুকানোর (Unreveal) স্টেট =================
+  const [isCommentsCollapsed, setIsCommentsCollapsed] = useState(false);
+  const [collapsedReplies, setCollapsedReplies] = useState({}); // { [commentId]: true/false }
 
   const postCommentGroup = byPost[post._id];
-  const commentsList =
+  const rawCommentsList =
     postCommentGroup?.items?.length > 0
       ? postCommentGroup.items
       : post.latestComments || [];
 
-  console.log(commentsList);
+  // যদি ইউজার "Hide comments" (Unreveal) করে থাকেন, তবে শুধু প্রথম ২টি প্রিভিউ কমেন্ট দেখাবে
+  const commentsList = isCommentsCollapsed
+    ? rawCommentsList.slice(0, 2)
+    : rawCommentsList;
+
+  // console.log(commentsList);
   const isCommentsLoading = postCommentGroup?.loading || false;
-  const isExpanded = postCommentGroup?.isExpanded || false;
+  const isExpanded = Boolean(
+    postCommentGroup?.isExpanded && !isCommentsCollapsed,
+  );
   const hasMoreComments = isExpanded
     ? postCommentGroup?.hasMore
     : (post.commentsCount || 0) > commentsList.length;
@@ -70,6 +80,7 @@ const CommentSection = ({ post, inputRef }) => {
       }),
     );
     setCommentText("");
+    setIsCommentsCollapsed(false);
   };
 
   // রিপ্লাই বাটনে ক্লিক করলে (মূল কমেন্ট বা রিপ্লাইয়ের রিপ্লাই—দুটোর জন্যই কাজ করবে)
@@ -111,10 +122,19 @@ const CommentSection = ({ post, inputRef }) => {
     );
     setReplyText("");
     setReplyingTo(null);
+    setCollapsedReplies((prev) => ({
+      ...prev,
+      [replyingTo.mainCommentId]: false,
+    }));
   };
 
   // আরো কমেন্ট লোড করা ("View more comments")
   const handleLoadMoreComments = () => {
+    // যদি আগে লোড করা থাকে কিন্তু ইউজার হাইড (Unreveal) করে রাখেন, তবে নতুন API কল ছাড়াই আবার দেখাবে
+    if (isCommentsCollapsed && rawCommentsList.length > 2) {
+      setIsCommentsCollapsed(false);
+      return;
+    }
     const nextPage = isExpanded ? (postCommentGroup?.page || 1) + 1 : 1;
     dispatch(
       fetchComments({
@@ -128,6 +148,12 @@ const CommentSection = ({ post, inputRef }) => {
 
   // নির্দিষ্ট কমেন্টের রিপ্লাই লোড করা ("View X replies")
   const handleLoadReplies = (mainCommentId) => {
+    // যদি রিপ্লাই আগে লোড করা থাকে এবং হাইড করা অবস্থায় থাকে, তবে আবার রিভিল করবে
+    if (collapsedReplies[mainCommentId]) {
+      setCollapsedReplies((prev) => ({ ...prev, [mainCommentId]: false }));
+      return;
+    }
+
     const existingGroup = repliesByComment[mainCommentId];
     const nextPage = existingGroup ? existingGroup.page + 1 : 1;
     dispatch(
@@ -206,7 +232,14 @@ const CommentSection = ({ post, inputRef }) => {
       {hasMoreComments && (
         <button
           type="button"
-          onClick={handleLoadMoreComments}
+          onClick={() => {
+            // নিউজফিড কার্ড থেকে ক্লিক করলে মডাল খুলবে, আর মডালের ভেতর থেকে ক্লিক করলে পরের পেজ লোড হবে
+            if (onOpenModal) {
+              onOpenModal();
+            } else {
+              handleLoadMoreComments();
+            }
+          }}
           disabled={isCommentsLoading}
           className="text-xs font-semibold text-gray-600 hover:text-gray-900 hover:underline flex items-center gap-1.5"
         >
@@ -226,9 +259,15 @@ const CommentSection = ({ post, inputRef }) => {
         <div className="space-y-2.5">
           {commentsList.map((comment) => {
             const replyGroup = repliesByComment[comment._id];
-            const loadedReplies = (replyGroup?.items || []).filter(
-              (r) => r.parentCommentId === comment._id,
-            );
+            const isReplyCollapsed = Boolean(collapsedReplies[comment._id]);
+
+            // রিপ্লাই হাইড করা থাকলে খালি অ্যারে নেবে, নাহলে লোড হওয়া রিপ্লাই দেখাবে
+            const loadedReplies = isReplyCollapsed
+              ? []
+              : (replyGroup?.items || []).filter(
+                  (r) => r.parentCommentId === comment._id,
+                );
+
             const remainingReplies =
               (comment.repliesCount || 0) - loadedReplies.length;
 
@@ -262,6 +301,23 @@ const CommentSection = ({ post, inputRef }) => {
                   {/* লোড হওয়া রিপ্লাইগুলো */}
                   {loadedReplies.map((reply) =>
                     renderCommentItem(reply, comment._id, true),
+                  )}
+
+                  {/*রিপ্লাই লুকানোর বাটন (Hide replies)*/}
+                  {loadedReplies.length > 0 && (
+                    <button
+                      type="button"
+                      onClick={() =>
+                        setCollapsedReplies((prev) => ({
+                          ...prev,
+                          [comment._id]: true,
+                        }))
+                      }
+                      className="text-xs font-semibold text-gray-500 hover:text-gray-800 hover:underline flex items-center gap-1 cursor-pointer"
+                    >
+                      <ChevronUp className="w-3.5 h-3.5" />
+                      <span>Hide replies</span>
+                    </button>
                   )}
 
                   {/* নির্দিষ্ট এই কমেন্টে রিপ্লাই দেওয়ার ইনপুট বক্স */}
@@ -311,6 +367,17 @@ const CommentSection = ({ post, inputRef }) => {
               </div>
             );
           })}
+          {/* নতুন বাটন: অতিরিক্ত মূল কমেন্ট লুকানোর বাটন (Hide comments)*/}
+          {isExpanded && rawCommentsList.length > 2 && (
+            <button
+              type="button"
+              onClick={() => setIsCommentsCollapsed(true)}
+              className="text-xs font-semibold text-gray-500 hover:text-gray-800 hover:underline flex items-center gap-1 pt-1 cursor-pointer"
+            >
+              <ChevronUp className="w-3.5 h-3.5" />
+              <span>Hide comments</span>
+            </button>
+          )}
         </div>
       )}
 
