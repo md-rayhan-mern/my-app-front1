@@ -1,4 +1,4 @@
-import { useEffect, useRef } from "react";
+import { useState, useEffect, useRef } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { X, Globe, Users, Lock } from "lucide-react";
 import { fetchComments } from "../commentSlice";
@@ -10,6 +10,7 @@ import CommentSection from "./CommentSection";
 const PostModal = ({ postId, isOpen, onClose }) => {
   const dispatch = useDispatch();
   const modalInputRef = useRef(null);
+  const [isClosing, setIsClosing] = useState(false);
 
   // Redux স্টোর থেকে লেটেস্ট পোস্টটি নেওয়া (যাতে লাইক/কমেন্ট সাথে সাথে সিঙ্ক থাকে)
   const post = useSelector((state) =>
@@ -18,7 +19,14 @@ const PostModal = ({ postId, isOpen, onClose }) => {
   const postCommentGroup = useSelector(
     (state) => state.comments.byPost[postId],
   );
-
+  // স্মুথ ক্লোজ হ্যান্ডলার ফাংশন (আগে অ্যানিমেশন চলবে, তারপর মডাল বন্ধ হবে)
+  const handleSmoothClose = () => {
+    setIsClosing(true);
+    setTimeout(() => {
+      setIsClosing(false);
+      onClose();
+    }, 200); // আপনার fade-out CSS-এর duration যদি 300ms হয়, তবে এখানে 300 দিন
+  };
   // মডাল ওপেন হলে সব কমেন্ট লোড করা এবং ব্যাকগ্রাউন্ড স্ক্রল বন্ধ রাখা
   useEffect(() => {
     if (!isOpen || !postId) return;
@@ -72,7 +80,7 @@ const PostModal = ({ postId, isOpen, onClose }) => {
       {/* মডাল কার্ড (মোবাইলে ফুল স্ক্রিন, ডেস্কটপে মাঝখানে সুন্দর বক্স) */}
       <div
         onClick={(e) => e.stopPropagation()}
-        className="bg-white w-full h-full sm:h-auto sm:max-h-[90vh] sm:max-w-2xl sm:rounded-2xl shadow-2xl flex flex-col overflow-hidden animate-in fade-in zoom-in-95 duration-150"
+        className="animate-modal-pop bg-white w-full h-full sm:h-auto sm:max-h-[90vh] sm:max-w-2xl sm:rounded-2xl shadow-2xl flex flex-col overflow-hidden animate-in fade-in zoom-in-95 duration-150"
       >
         {/* ১. ফিক্সড টপ হেডার (পোস্টদাতার নাম ও ক্লোজ বাটন) */}
         <div className="flex items-center justify-between px-4 py-3 border-b border-gray-200 bg-white flex-shrink-0">

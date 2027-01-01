@@ -73,7 +73,7 @@ const PostCard = ({ post, innerRef }) => {
         {post.content && (
           <p
             onClick={() => setIsModalOpen(true)}
-            className={`px-3 sm:px-4 pb-3 text-sm sm:text-base text-gray-800 whitespace-pre-line break-words ${
+            className={`px-3 sm:px-4 pb-3 text-sm sm:text-base text-gray-800 whitespace-pre-line break-words cursor-pointer ${
               !hasMedia ? "min-h-[120px] flex items-center" : "pb-3"
             }`}
           >
@@ -96,7 +96,9 @@ const PostCard = ({ post, innerRef }) => {
                 <div
                   onClick={() => !isVideo && setIsModalOpen(true)}
                   key={idx}
-                  className="relative w-full overflow-hidden flex items-center justify-center bg-gray-900"
+                  className={`relative w-full overflow-hidden flex items-center justify-center bg-gray-900  ${
+                    !isVideo ? "cursor-pointer" : ""
+                  }`}
                 >
                   {isVideo ? (
                     <video

@@ -126,7 +126,7 @@ const Like = ({ post }) => {
       {showPicker && (
         <div
           onMouseEnter={() => clearTimeout(hoverTimeoutRef.current)}
-          className="absolute bottom-full left-0 sm:left-2 mb-2 z-50 flex items-center gap-1.5 sm:gap-2 bg-white px-3 py-1.5 rounded-full shadow-xl border border-gray-200"
+          className="animate-modal-pop absolute bottom-full left-0 sm:left-2 mb-2 z-50 flex items-center gap-1.5 sm:gap-2 bg-white px-3 py-1.5 rounded-full shadow-xl border border-gray-200"
         >
           {REACTIONS.map((reaction) => (
             <button

@@ -168,7 +168,7 @@ const CommentSection = ({ post, inputRef, onOpenModal }) => {
 
   // কমেন্ট বা রিপ্লাইয়ের একক কার্ড রেন্ডার হেল্পার
   const renderCommentItem = (item, mainCommentId, isReply = false) => (
-    <div key={item._id} className="flex items-start gap-2">
+    <div key={item._id} className="animate-modal-pop flex items-start gap-2">
       <div className="relative flex-shrink-0">
         <img
           src={item.author?.profilePic || "/default-avatar.png"}
